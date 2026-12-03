@@ -1,25 +1,15 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
-import * as FileSystemProcess from '../src/parts/FileSystemProcess/FileSystemProcess.ts'
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import * as UploadFileSystemHandle from '../src/parts/UploadFileSystemHandle/UploadFileSystemHandle.ts'
 
-const MockProgressEvent = class ProgressEvent extends Event {
-  target: any
-
-  constructor(type: string, init?: any) {
-    super(type, init)
-    this.target = init?.target
-  }
-}
-
 const MockFileReader = class FileReader extends EventTarget {
-  target: any
   result: string | ArrayBuffer | null = null
   readyState: number = 0
   error: Error | null = null
-  onload: ((event: any) => void) | null = null
-  onerror: ((event: any) => void) | null = null
-  onloadend: ((event: any) => void) | null = null
+  onload: ((event: unknown) => void) | null = null
+  onerror: ((event: unknown) => void) | null = null
+  onloadend: ((event: unknown) => void) | null = null
 
   async readAsBinaryString(blob: Blob): Promise<void> {
     this.readyState = 1
@@ -55,10 +45,6 @@ Object.defineProperties(globalThis, {
   FileReader: {
     configurable: true,
     value: MockFileReader,
-  },
-  ProgressEvent: {
-    configurable: true,
-    value: MockProgressEvent,
   },
 })
 

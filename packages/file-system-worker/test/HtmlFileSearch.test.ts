@@ -2,8 +2,8 @@ import { beforeEach, expect, jest, test } from '@jest/globals'
 import { DirentType } from '@lvce-editor/constants'
 import { FileNotFoundError } from '../src/parts/FileNotFoundError/FileNotFoundError.ts'
 import * as GitIgnoreMatcher from '../src/parts/GitIgnoreMatcher/GitIgnoreMatcher.ts'
-const readDirWithFileTypes = jest.fn<(...args: readonly any[]) => Promise<readonly any[]>>()
-const readFile = jest.fn<(...args: readonly any[]) => Promise<string>>()
+const readDirWithFileTypes = jest.fn<(...args: readonly unknown[]) => Promise<readonly unknown[]>>()
+const readFile = jest.fn<(...args: readonly unknown[]) => Promise<string>>()
 jest.unstable_mockModule('../src/parts/FileSystemHtml/FileSystemHtml.ts', () => ({ readDirWithFileTypes, readFile }))
 const FileSystemHtmlSearch = await import('../src/parts/FileSystemHtmlSearch/FileSystemHtmlSearch.ts')
 beforeEach(() => {

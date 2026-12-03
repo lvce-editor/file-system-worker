@@ -1,8 +1,9 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
+import type { Dirent } from '../FileSystemHandler/FileSystemHandler.ts'
 import * as FileSystemFetch from '../FileSystemFetch/FileSystemFetch.ts'
 import * as FileSystemHtml from '../FileSystemHtml/FileSystemHtml.ts'
 import * as FileSystemMemory from '../FileSystemMemory/FileSystemMemory.ts'
-import * as FileSystemProcess from '../FileSystemProcess/FileSystemProcess.ts'
 import { isFetch } from '../IsFetch/IsFetch.ts'
 import { isHtml } from '../IsHtml/IsHtml.ts'
 import { isHttp } from '../IsHttp/IsHttp.ts'
@@ -39,18 +40,18 @@ export const readFile = async (uri: string): Promise<string> => {
 }
 
 export const getFileHash = async (uri: string): Promise<string> => {
-  return FileSystemProcess.getFileHash(uri)
+  return FileSystemProcess.invoke('FileSystem.getFileHash', uri)
 }
 
 export const getFileHashes = async (uris: readonly string[]): Promise<readonly (string | null)[]> => {
-  return FileSystemProcess.getFileHashes(uris)
+  return FileSystemProcess.invoke('FileSystem.getFileHashes', uris)
 }
 
 export const appendFile = async (uri: string, text: string): Promise<string> => {
   return FileSystemProcess.appendFile(uri, text)
 }
 
-export const readDirWithFileTypes = async (uri: string): Promise<readonly any[]> => {
+export const readDirWithFileTypes = async (uri: string): Promise<readonly Dirent[]> => {
   if (isHtml(uri)) return FileSystemHtml.readDirWithFileTypes(uri)
   if (isFetch(uri)) {
     return RendererWorker.invoke('FileSystem.readDirWithFileTypes', uri)
@@ -69,7 +70,7 @@ export const isReadonly = async (uri: string): Promise<boolean> => {
   return FileSystemProcess.invoke('FileSystem.isReadonly', uri)
 }
 
-export const readJson = async (uri: string): Promise<any> => {
+export const readJson = async (uri: string): Promise<unknown> => {
   if (isHtml(uri)) return JSON.parse(await FileSystemHtml.readFile(uri))
   if (isHttp(uri)) {
     return FileSystemFetch.readJson(uri)
@@ -123,12 +124,12 @@ export const getDirectoryVersion = async (uri: string): Promise<string | null> =
   return FileSystemProcess.invoke('FileSystem.getDirectoryVersion', uri)
 }
 
-export const stat = async (dirent: string): Promise<any> => {
+export const stat = async (dirent: string): Promise<unknown> => {
   if (isMemory(dirent)) return FileSystemMemory.stat(dirent)
   return FileSystemProcess.stat(dirent)
 }
 
-export const exists = async (uri: string): Promise<any> => {
+export const exists = async (uri: string): Promise<boolean> => {
   if (isHtml(uri)) return FileSystemHtml.exists(uri)
   if (isMemory(uri)) {
     return FileSystemMemory.exists(uri)
@@ -173,7 +174,6 @@ const getBytes = async (blob: Blob): Promise<Uint8Array> => {
 export const writeBlob = async (uri: string, blob: Blob): Promise<void> => {
   if (isHtml(uri)) return FileSystemHtml.writeBlob(uri, blob)
   const bytes = await getBytes(blob)
-  // @ts-ignore
   await FileSystemProcess.invoke('FileSystem.writeBuffer', uri, bytes)
 }
 

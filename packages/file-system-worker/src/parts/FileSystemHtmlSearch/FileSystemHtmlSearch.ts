@@ -3,7 +3,7 @@ import { FileNotFoundError } from '../FileNotFoundError/FileNotFoundError.ts'
 import * as FileSystemHtml from '../FileSystemHtml/FileSystemHtml.ts'
 import * as GitIgnoreMatcher from '../GitIgnoreMatcher/GitIgnoreMatcher.ts'
 
-interface SearchResult {
+export interface SearchResult {
   readonly end: number
   readonly lineNumber: number
   readonly start: number

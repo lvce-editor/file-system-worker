@@ -8,51 +8,31 @@ beforeEach(() => {
   jest.resetAllMocks()
 })
 
-jest.unstable_mockModule('../src/parts/FileSystemDirectoryHandle/FileSystemDirectoryHandle.ts', () => {
-  return {
-    getChildHandles: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    getDirents: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    getFileHandle: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+const mockGetChildHandles = jest.fn<() => Promise<readonly Readonly<Pick<FileSystemHandle, 'kind' | 'name'>>[]>>()
+const mockGetFileHandle = jest.fn<(handle: object, name: string, options?: Readonly<FileSystemGetFileOptions>) => Promise<object>>()
+const mockQueryPermission = jest.fn<() => Promise<PermissionState>>()
+const mockRequestPermission = jest.fn<() => Promise<PermissionState>>()
+const mockGetHandle = jest.fn<(uri: string) => Promise<object | undefined>>()
+const mockRemoveHandle = jest.fn<(uri: string) => void>()
 
-jest.unstable_mockModule('../src/parts/FileSystemHandlePermission/FileSystemHandlePermission.ts', () => {
-  return {
-    queryPermission: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    requestPermission: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
-jest.unstable_mockModule('../src/parts/PersistentFileHandle/PersistentFileHandle.ts', () => {
-  return {
-    addHandle: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    addHandles: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    getHandle: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    removeHandle: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+jest.unstable_mockModule('../src/parts/FileSystemDirectoryHandle/FileSystemDirectoryHandle.ts', () => ({
+  getChildHandles: mockGetChildHandles,
+  getFileHandle: mockGetFileHandle,
+}))
+
+jest.unstable_mockModule('../src/parts/FileSystemHandlePermission/FileSystemHandlePermission.ts', () => ({
+  queryPermission: mockQueryPermission,
+  requestPermission: mockRequestPermission,
+}))
+
+jest.unstable_mockModule('../src/parts/PersistentFileHandle/PersistentFileHandle.ts', () => ({
+  addHandle: jest.fn(),
+  addHandles: jest.fn(),
+  getHandle: mockGetHandle,
+  removeHandle: mockRemoveHandle,
+}))
 
 const FileSystemHtml = await import('../src/parts/FileSystemHtml/FileSystemHtml.ts')
-const FileSystemDirectoryHandle = await import('../src/parts/FileSystemDirectoryHandle/FileSystemDirectoryHandle.ts')
-const FileSystemHandlePermission = await import('../src/parts/FileSystemHandlePermission/FileSystemHandlePermission.ts')
-const PersistentFileHandle = await import('../src/parts/PersistentFileHandle/PersistentFileHandle.ts')
 
 class NotAllowedError extends Error {
   constructor() {
@@ -69,40 +49,30 @@ class UserActivationRequiredError extends Error {
 
 class NoErrorThrownError extends Error {}
 
-/**
- *
- * @param {any} promise
- * @returns {Promise<Error>}
- *  */
 const getError = async (promise: Readonly<Promise<unknown>>): Promise<unknown> => {
   try {
     await promise
     throw new NoErrorThrownError()
   } catch (error) {
-    // @ts-ignore
     return error
   }
 }
 
 test('exists - exists', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockResolvedValue({})
+  mockGetHandle.mockResolvedValue({})
   await expect(FileSystemHtml.exists('html:///test')).resolves.toBe(true)
 })
 
 test('exists - does not exist', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockResolvedValue(undefined)
+  mockGetHandle.mockResolvedValue(undefined)
   await expect(FileSystemHtml.exists('html:///test')).resolves.toBe(false)
 })
 
 test('readDirWithFileTypes', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {}
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getChildHandles.mockImplementation(() => {
+  mockGetChildHandles.mockImplementation(async () => {
     return [
       {
         kind: FileHandleType.File,
@@ -129,12 +99,10 @@ test('readDirWithFileTypes', async () => {
 })
 
 test('readDirWithFileTypes - error', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {}
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getChildHandles.mockImplementation(() => {
+  mockGetChildHandles.mockImplementation(async () => {
     throw new TypeError('x is not a function')
   })
   await expect(FileSystemHtml.readDirWithFileTypes('test-folder')).rejects.toThrow(
@@ -143,18 +111,15 @@ test('readDirWithFileTypes - error', async () => {
 })
 
 test('readDirWithFileTypes - not allowed - fallback succeeds', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {}
   })
   let i = 0
   let j = 0
-  // @ts-ignore
-  FileSystemHandlePermission.requestPermission.mockImplementation(() => {
+  mockRequestPermission.mockImplementation(async () => {
     return FileHandlePermissionType.Granted
   })
-  // @ts-ignore
-  FileSystemHandlePermission.queryPermission.mockImplementation(() => {
+  mockQueryPermission.mockImplementation(async () => {
     switch (i++) {
       case 0:
         return FileHandlePermissionType.Prompt
@@ -164,8 +129,7 @@ test('readDirWithFileTypes - not allowed - fallback succeeds', async () => {
         return FileHandlePermissionType.Denied
     }
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getChildHandles.mockImplementation(() => {
+  mockGetChildHandles.mockImplementation(async () => {
     if (j++ === 0) {
       throw new NotAllowedError()
     }
@@ -193,18 +157,15 @@ test('readDirWithFileTypes - not allowed - fallback succeeds', async () => {
 })
 
 test('readDirWithFileTypes - not allowed - fallback fails', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {}
   })
   let i = 0
   let j = 0
-  // @ts-ignore
-  FileSystemHandlePermission.requestPermission.mockImplementation(() => {
+  mockRequestPermission.mockImplementation(async () => {
     return FileHandlePermissionType.Granted
   })
-  // @ts-ignore
-  FileSystemHandlePermission.queryPermission.mockImplementation(() => {
+  mockQueryPermission.mockImplementation(async () => {
     switch (i++) {
       case 0:
         return FileHandlePermissionType.Prompt
@@ -214,8 +175,7 @@ test('readDirWithFileTypes - not allowed - fallback fails', async () => {
         return FileHandlePermissionType.Denied
     }
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getChildHandles.mockImplementation(() => {
+  mockGetChildHandles.mockImplementation(async () => {
     const error = j++ === 0 ? new NotAllowedError() : new TypeError('x is not a function')
     throw error
   })
@@ -223,18 +183,15 @@ test('readDirWithFileTypes - not allowed - fallback fails', async () => {
 })
 
 test('readDirWithFileTypes - error - user activation required', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {}
   })
   let i = 0
   let j = 0
-  // @ts-ignore
-  FileSystemHandlePermission.requestPermission.mockImplementation(() => {
+  mockRequestPermission.mockImplementation(async () => {
     return FileHandlePermissionType.Granted
   })
-  // @ts-ignore
-  FileSystemHandlePermission.queryPermission.mockImplementation(() => {
+  mockQueryPermission.mockImplementation(async () => {
     switch (i++) {
       case 0:
         return FileHandlePermissionType.Prompt
@@ -244,8 +201,7 @@ test('readDirWithFileTypes - error - user activation required', async () => {
         return FileHandlePermissionType.Denied
     }
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getChildHandles.mockImplementation(() => {
+  mockGetChildHandles.mockImplementation(async () => {
     const error = j++ === 0 ? new NotAllowedError() : new UserActivationRequiredError()
     throw error
   })
@@ -259,8 +215,7 @@ test.skip('writeFile - not allowed', async () => {
 })
 
 test('readFile', async () => {
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     return {
       getFile(): { text: () => string } {
         return {
@@ -276,8 +231,7 @@ test('readFile', async () => {
 
 test('readFile - Firefox file picker fallback is persisted as a read-only File', async () => {
   const file = new File(['selected content'], 'test.txt', { type: 'text/plain' })
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockResolvedValue({ file, kind: 'file', name: file.name, readonly: true })
+  mockGetHandle.mockResolvedValue({ file, kind: 'file', name: file.name, readonly: true })
   expect(await FileSystemHtml.readFile('html:///test.txt')).toBe('selected content')
   await expect(FileSystemHtml.isReadonly('html:///test.txt')).resolves.toBe(true)
   await expect(FileSystemHtml.writeFile('html:///test.txt', 'changed')).rejects.toThrow('File test.txt is read-only')
@@ -285,15 +239,13 @@ test('readFile - Firefox file picker fallback is persisted as a read-only File',
 
 test('readFile - not found', async () => {
   let i = 0
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation(() => {
+  mockGetHandle.mockImplementation(async () => {
     if (i++ === 0) {
       return undefined
     }
     return {}
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getFileHandle.mockImplementation(() => {
+  mockGetFileHandle.mockImplementation(async () => {
     throw new DOMException('A requested file or directory could not be found at the time an operation was processed.', 'NotFoundError')
   })
   const error = await getError(FileSystemHtml.readFile('/test/not-found.txt'))
@@ -310,8 +262,7 @@ test('writeFile - creates missing file', async () => {
       write,
     }
   })
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation((uri) => {
+  mockGetHandle.mockImplementation(async (uri) => {
     switch (uri) {
       case 'html:///test':
         return {}
@@ -319,8 +270,7 @@ test('writeFile - creates missing file', async () => {
         return undefined
     }
   })
-  // @ts-ignore
-  FileSystemDirectoryHandle.getFileHandle.mockImplementation((handle, name, options) => {
+  mockGetFileHandle.mockImplementation(async (handle, name, options) => {
     expect(handle).toEqual({})
     expect(name).toBe('new-file.txt')
     expect(options).toEqual({
@@ -333,7 +283,7 @@ test('writeFile - creates missing file', async () => {
 
   await FileSystemHtml.writeFile('html:///test/new-file.txt', 'hello')
 
-  expect(FileSystemDirectoryHandle.getFileHandle).toHaveBeenCalledTimes(1)
+  expect(mockGetFileHandle).toHaveBeenCalledTimes(1)
   expect(createWritable).toHaveBeenCalledTimes(1)
   expect(write).toHaveBeenCalledTimes(1)
   expect(write).toHaveBeenCalledWith('hello')
@@ -346,22 +296,19 @@ test('writeBlob - creates missing file with the original binary content', async 
   const close = jest.fn()
   const createWritable = jest.fn(() => ({ close, write }))
   const handle = { createWritable }
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation((uri) => (uri === 'html:///test' ? {} : undefined))
-  // @ts-ignore
-  FileSystemDirectoryHandle.getFileHandle.mockResolvedValue(handle)
+  mockGetHandle.mockImplementation(async (uri) => (uri === 'html:///test' ? {} : undefined))
+  mockGetFileHandle.mockResolvedValue(handle)
 
   await FileSystemHtml.writeBlob('html:///test/image (2).png', blob)
 
-  expect(FileSystemDirectoryHandle.getFileHandle).toHaveBeenCalledWith(expect.anything(), 'image (2).png', { create: true })
+  expect(mockGetFileHandle).toHaveBeenCalledWith(expect.anything(), 'image (2).png', { create: true })
   expect(write).toHaveBeenCalledWith(blob)
   expect(close).toHaveBeenCalledTimes(1)
 })
 
 test('remove - file', async () => {
   const removeEntry = jest.fn()
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation((uri) => {
+  mockGetHandle.mockImplementation(async (uri) => {
     switch (uri) {
       case 'html:///test':
         return {
@@ -375,19 +322,17 @@ test('remove - file', async () => {
         return undefined
     }
   })
-  // @ts-ignore
-  PersistentFileHandle.removeHandle.mockImplementation(() => {})
+  mockRemoveHandle.mockImplementation(() => {})
   await FileSystemHtml.remove('html:///test/file.txt')
   expect(removeEntry).toHaveBeenCalledTimes(1)
   expect(removeEntry).toHaveBeenCalledWith('file.txt')
-  expect(PersistentFileHandle.removeHandle).toHaveBeenCalledTimes(1)
-  expect(PersistentFileHandle.removeHandle).toHaveBeenCalledWith('html:///test/file.txt')
+  expect(mockRemoveHandle).toHaveBeenCalledTimes(1)
+  expect(mockRemoveHandle).toHaveBeenCalledWith('html:///test/file.txt')
 })
 
 test('remove - directory', async () => {
   const removeEntry = jest.fn()
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation((uri) => {
+  mockGetHandle.mockImplementation(async (uri) => {
     switch (uri) {
       case '/test':
         return {
@@ -401,21 +346,19 @@ test('remove - directory', async () => {
         return undefined
     }
   })
-  // @ts-ignore
-  PersistentFileHandle.removeHandle.mockImplementation(() => {})
+  mockRemoveHandle.mockImplementation(() => {})
   await FileSystemHtml.remove('/test/folder')
   expect(removeEntry).toHaveBeenCalledTimes(1)
   expect(removeEntry).toHaveBeenCalledWith('folder', { recursive: true })
-  expect(PersistentFileHandle.removeHandle).toHaveBeenCalledTimes(1)
-  expect(PersistentFileHandle.removeHandle).toHaveBeenCalledWith('/test/folder')
+  expect(mockRemoveHandle).toHaveBeenCalledTimes(1)
+  expect(mockRemoveHandle).toHaveBeenCalledWith('/test/folder')
 })
 
 test('remove - error', async () => {
   const removeEntry = jest.fn(() => {
     throw new TypeError('x is not a function')
   })
-  // @ts-ignore
-  PersistentFileHandle.getHandle.mockImplementation((uri) => {
+  mockGetHandle.mockImplementation(async (uri) => {
     switch (uri) {
       case '/test':
         return {
@@ -432,11 +375,11 @@ test('remove - error', async () => {
   await expect(FileSystemHtml.remove('/test/file.txt')).rejects.toThrow(new Error('Failed to remove: TypeError: x is not a function'))
 })
 
-test.each(['denied', 'prompt'])('directory enumeration retains %s permission behavior', async (permission) => {
+test.each(['denied', 'prompt'] as const)('directory enumeration retains %s permission behavior', async (permission) => {
   const handle = {} as FileSystemDirectoryHandle
-  jest.mocked(FileSystemDirectoryHandle.getChildHandles).mockRejectedValue(new NotAllowedError())
-  jest.mocked(FileSystemHandlePermission.queryPermission).mockResolvedValue(permission as PermissionState)
-  jest.mocked(FileSystemHandlePermission.requestPermission).mockResolvedValue('denied')
+  mockGetChildHandles.mockRejectedValue(new NotAllowedError())
+  mockQueryPermission.mockResolvedValue(permission)
+  mockRequestPermission.mockResolvedValue('denied')
   await expect(FileSystemHtml.getChildHandles(handle)).resolves.toEqual([])
-  expect(FileSystemHandlePermission.requestPermission).toHaveBeenCalledTimes(permission === 'prompt' ? 1 : 0)
+  expect(mockRequestPermission).toHaveBeenCalledTimes(permission === 'prompt' ? 1 : 0)
 })

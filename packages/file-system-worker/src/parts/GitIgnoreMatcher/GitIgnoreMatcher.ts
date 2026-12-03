@@ -74,7 +74,7 @@ const parseRule = (line: string): Rule | undefined => {
 }
 
 const ruleMatches = (rule: Readonly<Rule>, path: string, isDirectory: boolean): boolean => {
-  if (rule.directoryOnly && !isDirectory) {
+  if (!isDirectory && rule.directoryOnly) {
     return false
   }
   if (rule.segmentOnly) {

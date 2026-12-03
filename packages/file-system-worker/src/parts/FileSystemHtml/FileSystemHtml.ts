@@ -1,4 +1,5 @@
 import { VError } from '@lvce-editor/verror'
+import type { Dirent } from '../FileSystemHandler/FileSystemHandler.ts'
 import * as BrowserErrorTypes from '../BrowserErrorTypes/BrowserErrorTypes.ts'
 import * as FileHandlePermissionType from '../FileHandlePermissionType/FileHandlePermissionType.ts'
 import * as FileHandleTypeMap from '../FileHandleTypeMap/FileHandleTypeMap.ts'
@@ -10,11 +11,6 @@ import * as GetDirectoryHandle from '../GetDirectoryHandle/GetDirectoryHandle.ts
 import * as GetFileHandle from '../GetFileHandle/GetFileHandle.ts'
 import * as Path from '../Path/Path.ts'
 import * as PersistentFileHandle from '../PersistentFileHandle/PersistentFileHandle.ts'
-
-interface Dirent {
-  readonly name: string
-  readonly type: number
-}
 
 const pathSeparator = '/'
 

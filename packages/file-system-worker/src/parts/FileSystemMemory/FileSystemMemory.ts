@@ -1,3 +1,4 @@
+import type { Dirent } from '../FileSystemHandler/FileSystemHandler.ts'
 import * as FileWatcher from '../FileWatcher/FileWatcher.ts'
 import { getFileExtension } from '../GetFileExtension/GetFileExtension.ts'
 
@@ -62,11 +63,11 @@ export const remove = async (uri: string): Promise<void> => {
   }
   await FileWatcher.triggerMemfsFileWatcher(uri)
 }
-export const readDirWithFileTypes = async (uri: string): Promise<readonly { name: string; type: number }[]> => {
+export const readDirWithFileTypes = async (uri: string): Promise<readonly Dirent[]> => {
   const path = `${getPath(uri)}/`
   const entries = new Map<string, number>()
   for (const [key, value] of files) {
-    if (!key.startsWith(path) || key === path) continue
+    if (key === path || !key.startsWith(path)) continue
     const rest = key.slice(path.length)
     const slash = rest.indexOf('/')
     entries.set(slash === -1 ? rest : rest.slice(0, slash), slash === -1 ? value.type : directory)
@@ -95,11 +96,11 @@ export const rename = async (oldUri: string, newUri: string): Promise<void> => {
   await FileWatcher.triggerMemfsFileWatcher(newUri)
 }
 export const copy = async (oldUri: string, newUri: string): Promise<void> => writeFile(newUri, await readFile(oldUri))
-export const stat = async (uri: string): Promise<any> => {
+export const stat = async (uri: string): Promise<Readonly<{ exists: boolean; size: number; type?: number }>> => {
   const entry = getEntry(uri)
   return entry ? { exists: true, size: entry.content.size, type: entry.type } : { exists: false, size: 0 }
 }
-export const readJson = async (uri: string): Promise<any> => JSON.parse(await readFile(uri))
+export const readJson = async (uri: string): Promise<unknown> => JSON.parse(await readFile(uri))
 export const getPathSeparator = async (_root: string): Promise<string> => '/'
 export const getRealPath = async (uri: string): Promise<string> => uri
 export const getFolderSize = async (uri: string): Promise<number> => {

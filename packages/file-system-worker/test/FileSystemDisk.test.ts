@@ -1,8 +1,8 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { ExtensionHost, RendererWorker } from '@lvce-editor/rpc-registry'
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import * as FileSystemDisk from '../src/parts/FileSystemDisk/FileSystemDisk.js'
-import * as FileSystemProcess from '../src/parts/FileSystemProcess/FileSystemProcess.js'
 
 const mockInvoke = jest.fn<(method: string, ...args: readonly unknown[]) => Promise<unknown>>()
 const mockExtensionHostInvoke = jest.fn<(method: string, ...args: readonly unknown[]) => Promise<unknown>>()

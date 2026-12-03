@@ -10,7 +10,7 @@ import * as Initialize from '../Initialize/Initialize.ts'
 import * as PersistentFileHandle from '../PersistentFileHandle/PersistentFileHandle.ts'
 import { uploadFileSystemHandles } from '../UploadFileSystemHandles/UploadFileSystemHandles.ts'
 
-export const commandMap: Record<string, any> = {
+export const commandMap = {
   'ApplicationFileSystem.dispose': ApplicationFileSystem.dispose,
   'ApplicationFileSystem.execute': ApplicationFileSystem.execute,
   'FileSystem.appendFile': FileSystem.appendFile,

@@ -1,6 +1,6 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
-import * as FileSystemProcess from '../src/parts/FileSystemProcess/FileSystemProcess.ts'
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import * as UploadFileSystemDirectoryHandle from '../src/parts/UploadFileSystemDirectoryHandle/UploadFileSystemDirectoryHandle.ts'
 
 const createMockFileSystemRpc = (): ReturnType<typeof createMockRpc> => {
