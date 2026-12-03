@@ -1,7 +1,15 @@
 import { expect, jest, test } from '@jest/globals'
 import * as FileSystemFetch from '../src/parts/FileSystemFetch/FileSystemFetch.ts'
 
-const fetchMock = jest.fn()
+interface MockResponse {
+  readonly blob?: () => Promise<Blob>
+  readonly json?: () => Promise<unknown>
+  readonly ok: boolean
+  readonly statusText?: string
+  readonly text?: () => Promise<string>
+}
+
+const fetchMock = jest.fn<(uri: string) => Promise<MockResponse>>()
 
 Object.defineProperty(globalThis, 'fetch', {
   configurable: true,
@@ -9,13 +17,11 @@ Object.defineProperty(globalThis, 'fetch', {
 })
 
 test('readFile should fetch and return text content', async () => {
-  // @ts-ignore
-  const mockText = jest.fn().mockResolvedValue('file content') as any
+  const mockText = jest.fn<() => Promise<string>>().mockResolvedValue('file content')
   const mockResponse = {
     ok: true,
     text: mockText,
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   const result = await FileSystemFetch.readFile('https://example.com/file.txt')
@@ -28,8 +34,7 @@ test('readFile should throw error when response is not ok', async () => {
   const mockResponse = {
     ok: false,
     statusText: 'Not Found',
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   await expect(FileSystemFetch.readFile('https://example.com/notfound.txt')).rejects.toThrow('Not Found')
@@ -37,13 +42,11 @@ test('readFile should throw error when response is not ok', async () => {
 
 test('readFileAsBlob should fetch and return blob content', async () => {
   const mockBlob = new Blob(['blob content'])
-  // @ts-ignore
-  const mockBlobFn = jest.fn().mockResolvedValue(mockBlob) as any
+  const mockBlobFn = jest.fn<() => Promise<Blob>>().mockResolvedValue(mockBlob)
   const mockResponse = {
     blob: mockBlobFn,
     ok: true,
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   const result = await FileSystemFetch.readFileAsBlob('https://example.com/file.bin')
@@ -56,8 +59,7 @@ test('readFileAsBlob should throw error when response is not ok', async () => {
   const mockResponse = {
     ok: false,
     statusText: 'Server Error',
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   await expect(FileSystemFetch.readFileAsBlob('https://example.com/error.bin')).rejects.toThrow('Server Error')
@@ -66,8 +68,7 @@ test('readFileAsBlob should throw error when response is not ok', async () => {
 test('exists should return true for successful response', async () => {
   const mockResponse = {
     ok: true,
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   const result = await FileSystemFetch.exists('https://example.com/exists.txt')
@@ -78,8 +79,7 @@ test('exists should return true for successful response', async () => {
 test('exists should return false for failed response', async () => {
   const mockResponse = {
     ok: false,
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   const result = await FileSystemFetch.exists('https://example.com/notfound.txt')
@@ -89,13 +89,11 @@ test('exists should return false for failed response', async () => {
 
 test('readJson should fetch and return JSON content', async () => {
   const mockJson = { key: 'value' }
-  // @ts-ignore
-  const mockJsonFn = jest.fn().mockResolvedValue(mockJson) as any
+  const mockJsonFn = jest.fn<() => Promise<unknown>>().mockResolvedValue(mockJson)
   const mockResponse = {
     json: mockJsonFn,
     ok: true,
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   const result = await FileSystemFetch.readJson('https://example.com/data.json')
@@ -108,8 +106,7 @@ test('readJson should throw error when response is not ok', async () => {
   const mockResponse = {
     ok: false,
     statusText: 'Bad Request',
-  } as any
-  // @ts-ignore
+  }
   fetchMock.mockResolvedValue(mockResponse)
 
   await expect(FileSystemFetch.readJson('https://example.com/invalid.json')).rejects.toThrow('Bad Request')

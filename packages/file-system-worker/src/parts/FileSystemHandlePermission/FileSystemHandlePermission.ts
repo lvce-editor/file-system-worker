@@ -9,6 +9,8 @@ export const requestPermission = async (handle: Readonly<FileSystemHandle>, opti
 }
 
 export const queryPermission = async (handle: Readonly<FileSystemHandle>, options: Readonly<{ mode?: 'read' | 'readwrite' }>): Promise<PermissionState> => {
-  // @ts-ignore - queryPermission exists on FileSystemHandle but TypeScript types may not include it
-  return handle.queryPermission(options)
+  const permissionHandle = handle as FileSystemHandle & {
+    queryPermission(options: Readonly<{ mode?: 'read' | 'readwrite' }>): Promise<PermissionState>
+  }
+  return permissionHandle.queryPermission(options)
 }

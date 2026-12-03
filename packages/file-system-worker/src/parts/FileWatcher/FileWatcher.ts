@@ -1,5 +1,5 @@
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import { assertUri } from '../AssertUri/AssertUri.ts'
-import * as FileSystemProcess from '../FileSystemProcess/FileSystemProcess.ts'
 import * as Protocol from '../Protocol/Protocol.ts'
 import * as WatchCallbacks from '../WatchCallbacks/WatchCallbacks.ts'
 
@@ -9,7 +9,6 @@ export const watchFile = async (id: number, uri: string, rpcId: number): Promise
   WatchCallbacks.registerWatchCallback(id, rpcId, commandId, uri)
 
   if (uri.startsWith(Protocol.File)) {
-    // @ts-ignore
     await FileSystemProcess.invoke('FileSystem.watchFile', id, uri)
   }
   // memfs file watchers are handled in-memory, no need to register with FileSystemProcess
@@ -26,7 +25,6 @@ export const executeWatchCallback = async (id: number): Promise<void> => {
 export const unwatchFile = async (id: number): Promise<void> => {
   WatchCallbacks.unregisterWatchCallback(id)
   // TODO only if it is a file uri
-  // @ts-ignore
   await FileSystemProcess.invoke('FileSystem.unwatchFile', id)
 }
 

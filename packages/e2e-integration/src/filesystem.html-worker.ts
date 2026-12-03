@@ -2,6 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'filesystem.html-worker'
 
+interface WorkerRpc {
+  readonly dispose: () => Promise<void>
+  readonly invoke: (method: string, ...args: readonly unknown[]) => Promise<unknown>
+}
+
 const check = (actual: unknown, expected: unknown): void => {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`)
 }
@@ -11,7 +16,7 @@ export const test: Test = async () => {
   const rpcUrl = new URL('js/lvce-editor-rpc.js', base).href
   const workerUrl = new URL('packages/renderer-worker/node_modules/@lvce-editor/file-system-worker/dist/fileSystemWorkerMain.js', base).href
   const { PlainMessagePortRpc } = await import(rpcUrl)
-  const create = async (): Promise<any> => {
+  const create = async (): Promise<WorkerRpc> => {
     const worker = new Worker(workerUrl, { name: 'HTML filesystem acceptance', type: 'module' })
     const { port1, port2 } = new MessageChannel()
     try {
@@ -47,7 +52,7 @@ export const test: Test = async () => {
     check(await rpc.invoke('FileSystem.readFile', `${uri}/nested/child/test.txt`), 'a Needle in text')
     check(await rpc.invoke('FileSystem.readDirWithFileTypes', uri), [{ name: 'nested', type: 3 }])
     check(await rpc.invoke('FileSystemHtml.fileSearch', uri), ['nested/child/test.txt'])
-    const results = await rpc.invoke('FileSystemHtml.textSearch', uri, 'needle')
+    const results = (await rpc.invoke('FileSystemHtml.textSearch', uri, 'needle')) as readonly { readonly text: string }[]
     check(
       results.map((result: { text: string }) => result.text),
       ['nested/child/test.txt', 'a Needle in text'],
@@ -56,13 +61,13 @@ export const test: Test = async () => {
     await rpc.invoke('FileSystem.writeFile', `${uri}/generated/drop.txt`, 'ignored')
     await rpc.invoke('FileSystem.writeFile', `${uri}/generated/keep.txt`, 'kept')
     await rpc.invoke('FileSystem.writeFile', `${uri}/.gitignore`, 'generated/*\n!generated/keep.txt\n')
-    const files = await rpc.invoke('FileSystemHtml.fileSearch', uri)
+    const files = (await rpc.invoke('FileSystemHtml.fileSearch', uri)) as readonly string[]
     if (files.includes('generated/drop.txt') || !files.includes('generated/keep.txt')) throw new Error('Native HTML file search must honor gitignore negations')
     await rpc.invoke('FileSystem.remove', `${uri}/generated`)
     await rpc.invoke('FileSystem.remove', `${uri}/.gitignore`)
     const blob = new Blob([new Uint8Array([0, 255, 42])])
     await rpc.invoke('FileSystem.writeBlob', `${uri}/binary.bin`, blob)
-    const restoredBlob = await rpc.invoke('FileSystem.readFileAsBlob', `${uri}/binary.bin`)
+    const restoredBlob = (await rpc.invoke('FileSystem.readFileAsBlob', `${uri}/binary.bin`)) as Blob
     check([...new Uint8Array(await restoredBlob.arrayBuffer())], [0, 255, 42])
     // A fresh worker must restore the native directory handle from the existing database.
     await rpc.dispose()

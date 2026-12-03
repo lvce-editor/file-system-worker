@@ -24,11 +24,11 @@ export const exists = async (uri: string): Promise<boolean> => {
   return response.ok
 }
 
-export const readDirWithFileTypes = async (uri: string): Promise<readonly any[]> => {
+export const readDirWithFileTypes = async (uri: string): Promise<never> => {
   throw new Error('not implemented')
 }
 
-export const readJson = async (uri: string): Promise<any> => {
+export const readJson = async (uri: string): Promise<unknown> => {
   const response = await fetch(uri)
   if (!response.ok) {
     throw new Error(response.statusText)
@@ -41,7 +41,7 @@ export const getRealPath = async (path: string): Promise<string> => {
   throw new Error('not implemented')
 }
 
-export const stat = async (dirent: string): Promise<any> => {
+export const stat = async (dirent: string): Promise<never> => {
   throw new Error('not implemented')
 }
 

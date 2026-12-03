@@ -1,6 +1,6 @@
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import { createFileSystemProcessRpc } from '../CreateFileSystemProcessRpc/CreateFileSystemProcessRpc.ts'
 import { createUnavailableFileSystemProcessRpc } from '../CreateUnavailableFileSystemProcessRpc/CreateUnavailableFileSystemProcessRpc.ts'
-import * as FileSystemProcess from '../FileSystemProcess/FileSystemProcess.ts'
 import * as PlatformType from '../PlatformType/PlatformType.ts'
 
 export const initializeFileSystemProcess = async (platform: number): Promise<void> => {

@@ -1,15 +1,16 @@
+import type { Rpc } from '@lvce-editor/rpc'
 import { test, expect, jest, beforeEach } from '@jest/globals'
-import * as FileSystemProcess from '../src/parts/FileSystemProcess/FileSystemProcess.ts'
+import { FileSystemProcess } from '@lvce-editor/rpc-registry'
 import * as FileWatcher from '../src/parts/FileWatcher/FileWatcher.ts'
 import * as WatchCallbacks from '../src/parts/WatchCallbacks/WatchCallbacks.ts'
 
 const mockInvoke = jest.fn<(method: string, ...args: readonly unknown[]) => Promise<unknown>>()
-const mockRpc = {
-  dispose: jest.fn(),
+const mockRpc: Rpc = {
+  dispose: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
   invoke: mockInvoke,
-  invokeAndTransfer: jest.fn(),
+  invokeAndTransfer: jest.fn<(method: string, ...args: readonly unknown[]) => Promise<unknown>>(),
   send: jest.fn(),
-} as any
+}
 
 // Mock the RpcRegistry module
 const mockRpcRegistry = {
