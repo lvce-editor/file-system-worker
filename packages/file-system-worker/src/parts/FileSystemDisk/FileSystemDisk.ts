@@ -25,7 +25,7 @@ export const readFile = async (uri: string): Promise<string> => {
   if (isHtml(uri)) return FileSystemHtml.readFile(uri)
   if (uri.startsWith('untitled:')) return ''
   if (isFetch(uri)) {
-    return RendererWorker.invoke('FileSystem.readFile', uri)
+    return RendererWorker.readFile(uri)
   }
   if (isHttp(uri)) {
     return FileSystemFetch.readFile(uri)
@@ -34,7 +34,7 @@ export const readFile = async (uri: string): Promise<string> => {
     return FileSystemMemory.readFile(uri)
   }
   if (isProviderUri(uri)) {
-    return RendererWorker.invoke('FileSystem.readFile', uri)
+    return RendererWorker.readFile(uri)
   }
   return FileSystemProcess.readFile(uri)
 }
@@ -112,7 +112,7 @@ export const readFileAsBlob = async (uri: string): Promise<Blob> => {
     return blob
   }
   if (isProviderUri(uri)) {
-    return RendererWorker.invoke('FileSystem.getBlob', uri)
+    return RendererWorker.getBlob(uri)
   }
   throw new Error('uri not supported')
 }
@@ -204,5 +204,5 @@ export const getFolderSize = async (uri: string): Promise<void> => {
 
 export const getPathSeparator = async (uri: string): Promise<string> => {
   if (isMemory(uri)) return FileSystemMemory.getPathSeparator(uri)
-  return FileSystemProcess.invoke('FileSystem.getPathSeparator', uri)
+  return FileSystemProcess.getPathSeparator(uri)
 }
