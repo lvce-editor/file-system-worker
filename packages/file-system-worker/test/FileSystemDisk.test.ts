@@ -45,7 +45,9 @@ const createMockFileSystemRpcs = (): {
       'FileSystem.readDirWithFileTypes': async (uri: string) => mockRendererWorkerInvoke('FileSystem.readDirWithFileTypes', uri),
       'FileSystem.readFile': async (uri: string) => mockRendererWorkerInvoke('FileSystem.readFile', uri),
       'FileSystem.remove': async (uri: string) => mockRendererWorkerInvoke('FileSystem.remove', uri),
-      'FileSystem.writeFile': async (uri: string, content: string) => mockRendererWorkerInvoke('FileSystem.writeFile', uri, content),
+      'FileSystem.writeFile': async (uri: string, content: string, encoding?: string, refreshWorkspaceViews?: boolean) =>
+        mockRendererWorkerInvoke('FileSystem.writeFile', uri, content, encoding, refreshWorkspaceViews),
+      'Layout.handleWorkspaceRefresh': async (changes: unknown) => mockRendererWorkerInvoke('Layout.handleWorkspaceRefresh', changes),
     },
   })
   FileSystemProcess.set(mockRpc)
@@ -288,7 +290,51 @@ test.each(['remote-ssh://user@host/workspace/file.ts'])('writeFile routes provid
 
   await FileSystemDisk.writeFile(uri, 'content')
 
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.writeFile', uri, 'content']])
+  expect(mockRendererWorkerRpc.invocations).toEqual([
+    ['FileSystem.writeFile', uri, 'content', 'utf8', false],
+    ['Layout.handleWorkspaceRefresh', { changed: [uri] }],
+  ])
+})
+
+test('writeFile resolves provider writes without waiting for the workspace refresh', async () => {
+  const { mockRendererWorkerRpc } = createMockFileSystemRpcs()
+  const uri = 'remote-ssh://user@host/workspace/data.csv'
+  mockRendererWorkerInvoke.mockImplementation(async (method: string) => {
+    if (method === 'FileSystem.writeFile') {
+      return
+    }
+    if (method === 'Layout.handleWorkspaceRefresh') {
+      // The refresh is queued behind the save that is writing this file.
+      return new Promise(() => {})
+    }
+    throw new Error(`unexpected method ${method}`)
+  })
+
+  await FileSystemDisk.writeFile(uri, 'a,b\n1,2\n')
+
+  expect(mockRendererWorkerRpc.invocations).toEqual([
+    ['FileSystem.writeFile', uri, 'a,b\n1,2\n', 'utf8', false],
+    ['Layout.handleWorkspaceRefresh', { changed: [uri] }],
+  ])
+})
+
+test('writeFile ignores provider workspace refresh failures after a successful write', async () => {
+  createMockFileSystemRpcs()
+  mockRendererWorkerInvoke.mockImplementation(async (method: string) => {
+    if (method === 'Layout.handleWorkspaceRefresh') {
+      throw new Error('refresh failed')
+    }
+  })
+
+  await expect(FileSystemDisk.writeFile('remote-ssh://user@host/workspace/data.csv', 'content')).resolves.toBeUndefined()
+})
+
+test('writeFile propagates provider write failures', async () => {
+  const { mockRendererWorkerRpc } = createMockFileSystemRpcs()
+  mockRendererWorkerInvoke.mockRejectedValue(new Error('Permission denied'))
+
+  await expect(FileSystemDisk.writeFile('remote-ssh://user@host/workspace/data.csv', 'content')).rejects.toThrow('Permission denied')
+  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.writeFile', 'remote-ssh://user@host/workspace/data.csv', 'content', 'utf8', false]])
 })
 
 test('writeBlob', async () => {

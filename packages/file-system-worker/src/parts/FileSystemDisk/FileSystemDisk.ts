@@ -151,13 +151,25 @@ export const createFile = async (uri: string): Promise<void> => {
   return FileSystemProcess.writeFile(uri, '')
 }
 
+const refreshWorkspaceViews = async (uri: string): Promise<void> => {
+  try {
+    await RendererWorker.invoke('Layout.handleWorkspaceRefresh', { changed: [uri] })
+  } catch {
+    // The write succeeded; a failed view refresh must not fail the save.
+  }
+}
+
 export const writeFile = async (uri: string, content: string): Promise<void> => {
   if (isHtml(uri)) return FileSystemHtml.writeFile(uri, content)
   if (isMemory(uri)) {
     return FileSystemMemory.writeFile(uri, content)
   }
   if (isProviderUri(uri)) {
-    return RendererWorker.invoke('FileSystem.writeFile', uri, content)
+    // Editor saves run inside the editor's command queue. Awaiting the workspace
+    // refresh would wait for that same queue, so the save would never resolve.
+    await RendererWorker.invoke('FileSystem.writeFile', uri, content, 'utf8', false)
+    void refreshWorkspaceViews(uri)
+    return
   }
   return FileSystemProcess.writeFile(uri, content)
 }
