@@ -14,7 +14,7 @@ const mockQueryPermission = jest.fn<() => Promise<PermissionState>>()
 const mockRequestPermission = jest.fn<() => Promise<PermissionState>>()
 const mockGetHandle = jest.fn<(uri: string) => Promise<object | undefined>>()
 const mockAddHandle = jest.fn<(uri: string, handle: object) => Promise<void>>()
-const mockRemoveHandle = jest.fn<(uri: string) => void>()
+const mockRemoveHandle = jest.fn<(uri: string) => Promise<void>>()
 
 jest.unstable_mockModule('../src/parts/FileSystemDirectoryHandle/FileSystemDirectoryHandle.ts', () => ({
   getChildHandles: mockGetChildHandles,
@@ -323,7 +323,7 @@ test('remove - file', async () => {
         return undefined
     }
   })
-  mockRemoveHandle.mockImplementation(() => {})
+  mockRemoveHandle.mockImplementation(async () => {})
   await FileSystemHtml.remove('html:///test/file.txt')
   expect(removeEntry).toHaveBeenCalledTimes(1)
   expect(removeEntry).toHaveBeenCalledWith('file.txt')
@@ -347,7 +347,7 @@ test('remove - directory', async () => {
         return undefined
     }
   })
-  mockRemoveHandle.mockImplementation(() => {})
+  mockRemoveHandle.mockImplementation(async () => {})
   await FileSystemHtml.remove('/test/folder')
   expect(removeEntry).toHaveBeenCalledTimes(1)
   expect(removeEntry).toHaveBeenCalledWith('folder', { recursive: true })
@@ -420,6 +420,35 @@ test('rename - file uses native move when available', async () => {
   expect(move).toHaveBeenCalledWith(newParent, 'b.txt')
   expect(mockRemoveHandle).toHaveBeenCalledWith('html:///dir/a.txt')
   expect(mockAddHandle).toHaveBeenCalledWith('html:///other/b.txt', fileHandle)
+})
+
+test('rename - finds an uncached source through its parent directory', async () => {
+  const move = jest.fn<(parent: object, name: string) => Promise<void>>(async () => {})
+  const fileHandle = { kind: FileHandleType.File, move, name: 'a.txt' }
+  const parent = createDirectory('dir')
+  const newParent = createDirectory('other')
+  mockGetHandle.mockImplementation(async (uri) => {
+    switch (uri) {
+      case 'html:///dir':
+        return parent
+      case 'html:///other':
+        return newParent
+      default:
+        return undefined
+    }
+  })
+  mockGetChildHandles.mockImplementation(async (handle) => (handle === parent ? [fileHandle] : []))
+  await FileSystemHtml.rename('html:///dir/a.txt', 'html:///other/b.txt')
+  expect(move).toHaveBeenCalledWith(newParent, 'b.txt')
+  expect(mockAddHandle).toHaveBeenCalledWith('html:///other/b.txt', fileHandle)
+})
+
+test('rename - uncached source missing from its parent', async () => {
+  const parent = createDirectory('dir')
+  mockGetHandle.mockImplementation(async (uri) => (uri === 'html:///dir' ? parent : undefined))
+  mockGetChildHandles.mockImplementation(async () => [])
+  await expect(FileSystemHtml.rename('html:///dir/missing.txt', 'html:///dir/renamed.txt')).rejects.toThrow(new FileNotFoundError('html:///dir/missing.txt'))
+  expect(mockRemoveHandle).not.toHaveBeenCalled()
 })
 
 test('rename - file falls back to copy then remove when move is unavailable', async () => {

@@ -41,13 +41,18 @@ export const addHandles = async (parentUri: string, childHandles: readonly HtmlH
   await Promise.all(promises)
 }
 
-export const removeHandle = (uri: string): void => {
+export const removeHandle = async (uri: string): Promise<void> => {
   delete handles[uri]
   const prefix = `${uri}/`
   for (const key in handles) {
     if (key.startsWith(prefix)) {
       delete handles[key]
     }
+  }
+  try {
+    await HandleStorage.removeHandle(uri)
+  } catch (error) {
+    throw new VError(error, 'Failed to remove handle')
   }
 }
 

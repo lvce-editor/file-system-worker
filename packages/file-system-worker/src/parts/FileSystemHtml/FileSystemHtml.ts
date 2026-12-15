@@ -159,21 +159,13 @@ export const remove = async (uri: string): Promise<void> => {
     } else {
       await parentHandle.removeEntry(baseName)
     }
-    PersistentFileHandle.removeHandle(uri)
+    await PersistentFileHandle.removeHandle(uri)
   } catch (error) {
     if (error instanceof FileNotFoundError || BrowserErrorTypes.isNotFoundError(error)) {
       throw new FileNotFoundError(uri)
     }
     throw new VError(error, 'Failed to remove')
   }
-}
-
-const getSourceHandle = async (uri: string): Promise<HtmlHandle> => {
-  const handle = await PersistentFileHandle.getHandle(uri)
-  if (!handle) {
-    throw new FileNotFoundError(uri)
-  }
-  return handle
 }
 
 const getParentDirectoryHandle = async (uri: string): Promise<FileSystemDirectoryHandle> => {
@@ -183,6 +175,22 @@ const getParentDirectoryHandle = async (uri: string): Promise<FileSystemDirector
     throw new FileNotFoundError(uri)
   }
   return parentHandle
+}
+
+const getSourceHandle = async (uri: string): Promise<HtmlHandle> => {
+  const handle = await PersistentFileHandle.getHandle(uri)
+  if (handle) {
+    return handle
+  }
+  // Not cached yet (for example after a worker restart): look the entry up in its parent.
+  const parentHandle = await getParentDirectoryHandle(uri)
+  const baseName = Path.getBaseName(pathSeparator, uri)
+  const childHandles = await getChildHandles(parentHandle)
+  const childHandle = childHandles.find((child) => child.name === baseName)
+  if (!childHandle) {
+    throw new FileNotFoundError(uri)
+  }
+  return childHandle as HtmlHandle
 }
 
 const copyEntry = async (handle: HtmlHandle, parentHandle: FileSystemDirectoryHandle, name: string): Promise<HtmlHandle> => {
@@ -254,7 +262,7 @@ export const rename = async (oldUri: string, newUri: string): Promise<void> => {
         recursive: handle.kind === 'directory',
       })
     }
-    PersistentFileHandle.removeHandle(oldUri)
+    await PersistentFileHandle.removeHandle(oldUri)
     await PersistentFileHandle.addHandle(newUri, newHandle)
   } catch (error) {
     if (error instanceof FileNotFoundError || BrowserErrorTypes.isNotFoundError(error)) {

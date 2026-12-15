@@ -34,3 +34,25 @@ export const getHandle = async (uri: string): Promise<HtmlHandle | undefined> =>
   const database = await getDatabase()
   return requestToPromise(database.transaction('file-handles-store').objectStore('file-handles-store').get(uri))
 }
+
+// Native IDB transactions are mutable host objects; the wrapper only attaches listeners.
+// eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+const transactionToPromise = (transaction: Readonly<IDBTransaction>): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    transaction.addEventListener('complete', (): void => resolve(), { once: true })
+    transaction.addEventListener('error', (): void => reject(transaction.error || new Error('IndexedDB transaction failed')), { once: true })
+    transaction.addEventListener('abort', (): void => reject(transaction.error || new Error('IndexedDB transaction aborted')), { once: true })
+  })
+}
+
+// Removes the entry for uri and every entry beneath it, so a later restore cannot
+// resolve a removed or renamed path to a stale native handle.
+export const removeHandle = async (uri: string): Promise<void> => {
+  const database = await getDatabase()
+  const transaction = database.transaction('file-handles-store', 'readwrite')
+  const store = transaction.objectStore('file-handles-store')
+  store.delete(uri)
+  // Keys beneath uri start with `${uri}/`; '0' is the next character after '/'.
+  store.delete(IDBKeyRange.bound(`${uri}/`, `${uri}0`, false, true))
+  await transactionToPromise(transaction)
+}

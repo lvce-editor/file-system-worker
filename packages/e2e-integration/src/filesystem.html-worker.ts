@@ -84,8 +84,19 @@ export const test: Test = async () => {
       readonlyError = String(error)
     }
     if (!readonlyError.includes('read-only')) throw new Error('Selected File must remain read-only')
+    await rpc.invoke('FileSystem.rename', `${uri}/nested/child`, `${uri}/nested/moved`)
+    await rpc.invoke('FileSystem.rename', `${uri}/binary.bin`, `${uri}/renamed.bin`)
+    check(await rpc.invoke('FileSystem.exists', `${uri}/binary.bin`), false)
+    // A fresh worker must not resolve renamed-away paths through persisted handles.
+    await rpc.dispose()
+    rpc = await create()
+    check(await rpc.invoke('FileSystem.exists', `${uri}/binary.bin`), false)
+    check(await rpc.invoke('FileSystem.exists', `${uri}/nested/child`), false)
+    check(await rpc.invoke('FileSystem.readFile', `${uri}/nested/moved/test.txt`), 'a Needle in text')
+    const renamedBlob = (await rpc.invoke('FileSystem.readFileAsBlob', `${uri}/renamed.bin`)) as Blob
+    check([...new Uint8Array(await renamedBlob.arrayBuffer())], [0, 255, 42])
     await rpc.invoke('FileSystem.remove', `${uri}/nested`)
-    check(await rpc.invoke('FileSystemHtml.fileSearch', uri), ['binary.bin'])
+    check(await rpc.invoke('FileSystemHtml.fileSearch', uri), ['renamed.bin'])
   } finally {
     await rpc.dispose()
     await storage.removeEntry(folderName, { recursive: true })
