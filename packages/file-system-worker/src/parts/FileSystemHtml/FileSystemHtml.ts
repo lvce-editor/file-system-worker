@@ -1,5 +1,6 @@
 import { VError } from '@lvce-editor/verror'
 import type { Dirent } from '../FileSystemHandler/FileSystemHandler.ts'
+import type { HtmlHandle } from '../HtmlHandle/HtmlHandle.ts'
 import * as BrowserErrorTypes from '../BrowserErrorTypes/BrowserErrorTypes.ts'
 import * as FileHandlePermissionType from '../FileHandlePermissionType/FileHandlePermissionType.ts'
 import * as FileHandleTypeMap from '../FileHandleTypeMap/FileHandleTypeMap.ts'
@@ -13,6 +14,11 @@ import * as Path from '../Path/Path.ts'
 import * as PersistentFileHandle from '../PersistentFileHandle/PersistentFileHandle.ts'
 
 const pathSeparator = '/'
+
+// FileSystemHandle.move() is not available in every browser, so it is feature-detected.
+interface MovableHandle {
+  readonly move: (parent: FileSystemDirectoryHandle, name: string) => Promise<void>
+}
 
 export const exists = async (uri: string): Promise<boolean> => {
   const handle = await PersistentFileHandle.getHandle(uri)
@@ -159,6 +165,102 @@ export const remove = async (uri: string): Promise<void> => {
       throw new FileNotFoundError(uri)
     }
     throw new VError(error, 'Failed to remove')
+  }
+}
+
+const getSourceHandle = async (uri: string): Promise<HtmlHandle> => {
+  const handle = await PersistentFileHandle.getHandle(uri)
+  if (!handle) {
+    throw new FileNotFoundError(uri)
+  }
+  return handle
+}
+
+const getParentDirectoryHandle = async (uri: string): Promise<FileSystemDirectoryHandle> => {
+  const dirname = Path.dirname(pathSeparator, uri)
+  const parentHandle = await GetDirectoryHandle.getDirectoryHandle(dirname)
+  if (!parentHandle) {
+    throw new FileNotFoundError(uri)
+  }
+  return parentHandle
+}
+
+const copyEntry = async (handle: HtmlHandle, parentHandle: FileSystemDirectoryHandle, name: string): Promise<HtmlHandle> => {
+  if (handle.kind === 'directory') {
+    const directoryHandle = await parentHandle.getDirectoryHandle(name, {
+      create: true,
+    })
+    const childHandles = await FileSystemDirectoryHandle.getChildHandles(handle)
+    for (const childHandle of childHandles) {
+      await copyEntry(childHandle as HtmlHandle, directoryHandle, childHandle.name)
+    }
+    return directoryHandle
+  }
+  const file = await FileSystemFileHandle.getFile(handle)
+  const fileHandle = await parentHandle.getFileHandle(name, {
+    create: true,
+  })
+  await FileSystemFileHandle.write(fileHandle, file)
+  return fileHandle
+}
+
+const isMovable = (handle: HtmlHandle): handle is HtmlHandle & MovableHandle => {
+  return 'move' in handle && typeof handle.move === 'function'
+}
+
+const isDescendantOrSame = (ancestorUri: string, uri: string): boolean => {
+  return uri === ancestorUri || uri.startsWith(`${ancestorUri}/`)
+}
+
+export const copy = async (oldUri: string, newUri: string): Promise<void> => {
+  try {
+    if (isDescendantOrSame(oldUri, newUri)) {
+      throw new VError(`Cannot copy ${oldUri} into itself`)
+    }
+    const handle = await getSourceHandle(oldUri)
+    const newParentHandle = await getParentDirectoryHandle(newUri)
+    const newHandle = await copyEntry(handle, newParentHandle, Path.getBaseName(pathSeparator, newUri))
+    await PersistentFileHandle.addHandle(newUri, newHandle)
+  } catch (error) {
+    if (error instanceof FileNotFoundError || BrowserErrorTypes.isNotFoundError(error)) {
+      throw new FileNotFoundError(oldUri)
+    }
+    throw new VError(error, 'Failed to copy')
+  }
+}
+
+export const rename = async (oldUri: string, newUri: string): Promise<void> => {
+  try {
+    if (oldUri === newUri) {
+      return
+    }
+    if (isDescendantOrSame(oldUri, newUri)) {
+      throw new VError(`Cannot move ${oldUri} into itself`)
+    }
+    const handle = await getSourceHandle(oldUri)
+    const oldParentHandle = await getParentDirectoryHandle(oldUri)
+    const newParentHandle = await getParentDirectoryHandle(newUri)
+    const oldBaseName = Path.getBaseName(pathSeparator, oldUri)
+    const newBaseName = Path.getBaseName(pathSeparator, newUri)
+    let newHandle: HtmlHandle
+    if (isMovable(handle)) {
+      // Native move keeps the entry in place, so nothing is removed afterwards.
+      await handle.move(newParentHandle, newBaseName)
+      newHandle = handle
+    } else {
+      // Copy first; the source is removed only after the copy has been written.
+      newHandle = await copyEntry(handle, newParentHandle, newBaseName)
+      await oldParentHandle.removeEntry(oldBaseName, {
+        recursive: handle.kind === 'directory',
+      })
+    }
+    PersistentFileHandle.removeHandle(oldUri)
+    await PersistentFileHandle.addHandle(newUri, newHandle)
+  } catch (error) {
+    if (error instanceof FileNotFoundError || BrowserErrorTypes.isNotFoundError(error)) {
+      throw new FileNotFoundError(oldUri)
+    }
+    throw new VError(error, 'Failed to rename')
   }
 }
 
