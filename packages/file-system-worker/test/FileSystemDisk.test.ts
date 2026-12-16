@@ -397,6 +397,28 @@ test('copy', async () => {
   expect(mockRpc.invocations).toEqual([['FileSystem.copy', '/old/path', '/new/path']])
 })
 
+test('rename - html uris are handled by the html file system, not the disk process', async () => {
+  const { mockRpc } = createMockFileSystemRpcs()
+  await expect(FileSystemDisk.rename('html:///old.txt', 'html:///new.txt')).rejects.toThrow('Failed to rename')
+  expect(mockRpc.invocations).toEqual([])
+})
+
+test('copy - html uris are handled by the html file system, not the disk process', async () => {
+  const { mockRpc } = createMockFileSystemRpcs()
+  await expect(FileSystemDisk.copy('html:///old.txt', 'html:///new.txt')).rejects.toThrow('Failed to copy')
+  expect(mockRpc.invocations).toEqual([])
+})
+
+test.each([
+  ['rename', 'html:///old.txt', '/new.txt'],
+  ['copy', '/old.txt', 'html:///new.txt'],
+])('%s - mixing html and disk uris is rejected', async (operation, oldUri, newUri) => {
+  const { mockRpc } = createMockFileSystemRpcs()
+  const invoke = operation === 'rename' ? FileSystemDisk.rename : FileSystemDisk.copy
+  await expect(invoke(oldUri, newUri)).rejects.toThrow(`Cross-filesystem ${operation} is not supported`)
+  expect(mockRpc.invocations).toEqual([])
+})
+
 test.each(['remote-ssh://user@host:2222/work/encoded%20path/dictionary.gz', 'remote-test://other-host/file.bin'])(
   'readFileAsBlob preserves provider binary content and URI: %s',
   async (uri) => {

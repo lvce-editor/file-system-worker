@@ -198,7 +198,13 @@ export const mkdir = async (uri: string): Promise<void> => {
   return FileSystemProcess.mkdir(uri)
 }
 
+const isCrossHandlerOperation = (oldUri: string, newUri: string): boolean => isHtml(oldUri) !== isHtml(newUri)
+
 export const rename = async (oldUri: string, newUri: string): Promise<void> => {
+  if (isCrossHandlerOperation(oldUri, newUri)) {
+    throw new Error('Cross-filesystem rename is not supported')
+  }
+  if (isHtml(oldUri)) return FileSystemHtml.rename(oldUri, newUri)
   if (isMemory(oldUri) || isMemory(newUri)) {
     return FileSystemMemory.rename(oldUri, newUri)
   }
@@ -206,6 +212,10 @@ export const rename = async (oldUri: string, newUri: string): Promise<void> => {
 }
 
 export const copy = async (oldUri: string, newUri: string): Promise<void> => {
+  if (isCrossHandlerOperation(oldUri, newUri)) {
+    throw new Error('Cross-filesystem copy is not supported')
+  }
+  if (isHtml(oldUri)) return FileSystemHtml.copy(oldUri, newUri)
   if (isMemory(oldUri) && isMemory(newUri)) return FileSystemMemory.copy(oldUri, newUri)
   return FileSystemProcess.copy(oldUri, newUri)
 }

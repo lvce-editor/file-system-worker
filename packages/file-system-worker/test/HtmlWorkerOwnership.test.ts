@@ -8,7 +8,8 @@ const getHandle = jest.fn<(uri: string) => Promise<HtmlHandle | undefined>>(asyn
 const addHandle = jest.fn<(uri: string, handle: Readonly<HtmlHandle>) => Promise<void>>(async (uri, handle) => {
   stored.set(uri, handle)
 })
-jest.unstable_mockModule('../src/parts/HandleStorage/HandleStorage.ts', () => ({ addHandle, getHandle }))
+const removeHandle = jest.fn<(uri: string) => Promise<void>>(async () => {})
+jest.unstable_mockModule('../src/parts/HandleStorage/HandleStorage.ts', () => ({ addHandle, getHandle, removeHandle }))
 const { commandMap } = await import('../src/parts/CommandMap/CommandMap.ts')
 const PersistentFileHandle = await import('../src/parts/PersistentFileHandle/PersistentFileHandle.ts')
 
