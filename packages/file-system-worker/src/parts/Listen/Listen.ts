@@ -9,5 +9,9 @@ import { initializeRendererProcess } from '../InitializeRendererProcess/Initiali
 export const listen = async (): Promise<void> => {
   Object.assign(CommandMapRef.commandMapRef, CommandMap.commandMap)
   FileSystemModule.register(FileSystemModules.fileSystemModules)
-  await Promise.all([initializeExtensionHostWorker(), initializeRendererProcess(), RendererWorker.initializeRendererWorkerForWorker(CommandMap.commandMap)])
+  await Promise.all([
+    initializeExtensionHostWorker(),
+    initializeRendererProcess(),
+    RendererWorker.initializeRendererWorkerForWorker(CommandMap.commandMap),
+  ])
 }

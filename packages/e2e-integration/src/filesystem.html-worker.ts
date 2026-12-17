@@ -62,7 +62,8 @@ export const test: Test = async () => {
     await rpc.invoke('FileSystem.writeFile', `${uri}/generated/keep.txt`, 'kept')
     await rpc.invoke('FileSystem.writeFile', `${uri}/.gitignore`, 'generated/*\n!generated/keep.txt\n')
     const files = (await rpc.invoke('FileSystemHtml.fileSearch', uri)) as readonly string[]
-    if (files.includes('generated/drop.txt') || !files.includes('generated/keep.txt')) throw new Error('Native HTML file search must honor gitignore negations')
+    if (files.includes('generated/drop.txt') || !files.includes('generated/keep.txt'))
+      throw new Error('Native HTML file search must honor gitignore negations')
     await rpc.invoke('FileSystem.remove', `${uri}/generated`)
     await rpc.invoke('FileSystem.remove', `${uri}/.gitignore`)
     const blob = new Blob([new Uint8Array([0, 255, 42])])

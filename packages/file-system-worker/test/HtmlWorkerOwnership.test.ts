@@ -33,7 +33,12 @@ test('HTML commands keep handle lookup, file search, text search and binary IO i
   const file = new File(['a Needle in text'], 'file.txt')
   const write = jest.fn()
   const close = jest.fn()
-  const fileHandle = { createWritable: async () => ({ close, write }), getFile: async () => file, kind: 'file', name: 'file.txt' } as unknown as FileSystemFileHandle
+  const fileHandle = {
+    createWritable: async () => ({ close, write }),
+    getFile: async () => file,
+    kind: 'file',
+    name: 'file.txt',
+  } as unknown as FileSystemFileHandle
   const removeEntry = jest.fn()
   const root = {
     getFileHandle: async () => fileHandle,

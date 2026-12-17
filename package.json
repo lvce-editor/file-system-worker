@@ -19,9 +19,9 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 170
+    "singleQuote": true
   },
   "devDependencies": {
     "@lvce-editor/eslint-config": "^19.4.0",

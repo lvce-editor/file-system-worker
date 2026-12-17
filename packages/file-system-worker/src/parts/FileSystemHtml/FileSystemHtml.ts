@@ -66,7 +66,7 @@ const getChildHandlesFallback = async (handle: FileSystemDirectoryHandle): Promi
     case FileHandlePermissionType.Granted:
       throw new VError('invalid state')
     case FileHandlePermissionType.Prompt:
-      return await getChildHandlesFallbackPrompt(handle)
+      return getChildHandlesFallbackPrompt(handle)
     default:
       return []
   }
