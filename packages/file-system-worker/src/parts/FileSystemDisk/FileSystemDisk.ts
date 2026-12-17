@@ -175,6 +175,7 @@ export const writeFile = async (uri: string, content: string): Promise<void> => 
 }
 
 const getBytes = async (blob: Blob): Promise<Uint8Array> => {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- feature detection: Blob.prototype.bytes is missing in older runtimes (e.g. Safari < 18, Node < 22)
   if (blob.bytes) {
     return blob.bytes()
   }

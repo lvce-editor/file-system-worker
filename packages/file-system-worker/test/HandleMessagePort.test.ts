@@ -18,8 +18,6 @@ test('handleMessagePort should create RPC with rpcId', async () => {
 
   // Clean up the RPC and message port
   const rpc = get(123)
-  if (rpc) {
-    await rpc.dispose()
-  }
+  await rpc.dispose()
   mockPort.close()
 })
