@@ -1,6 +1,5 @@
 import { LazyTransferMessagePortRpcParent } from '@lvce-editor/rpc'
 import { ExtensionHost, RendererWorker } from '@lvce-editor/rpc-registry'
-import { VError } from '@lvce-editor/verror'
 
 export const initializeExtensionHostWorker = async (): Promise<void> => {
   const rpc = await LazyTransferMessagePortRpcParent.create({
