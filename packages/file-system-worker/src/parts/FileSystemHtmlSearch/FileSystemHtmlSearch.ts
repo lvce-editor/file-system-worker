@@ -21,7 +21,9 @@ const getLineMatch = (line: string, lineNumber: number, query: string, flags: nu
   if (flags & USE_REGULAR_EXPRESSION) {
     const regex = new RegExp(query, flags & MATCH_CASE ? '' : 'i')
     const match = line.match(regex)
-    return match && typeof match.index === 'number' ? [{ end: match.index + match[0].length, lineNumber, start: match.index, text: line, type: MATCH_RESULT }] : []
+    return match && typeof match.index === 'number'
+      ? [{ end: match.index + match[0].length, lineNumber, start: match.index, text: line, type: MATCH_RESULT }]
+      : []
   }
   const source = flags & MATCH_CASE ? line : line.toLowerCase()
   const needle = flags & MATCH_CASE ? query : query.toLowerCase()

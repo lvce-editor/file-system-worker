@@ -6,7 +6,7 @@ interface WatchCallbackEntry {
   readonly uri: string
 }
 
-const watchCallbacks: Record<number, WatchCallbackEntry> = Object.create(null)
+const watchCallbacks: Record<number, WatchCallbackEntry | undefined> = Object.create(null)
 
 export const registerWatchCallback = (id: number, rpcId: number, commandId: string, uri: string): void => {
   watchCallbacks[id] = {
@@ -33,7 +33,7 @@ export const unregisterWatchCallback = (id: number): void => {
 export const getWatchCallbackIdsForUri = (uri: string): readonly number[] => {
   const watchIds: number[] = []
   for (const [id, entry] of Object.entries(watchCallbacks)) {
-    if (entry.uri === uri) {
+    if (entry?.uri === uri) {
       watchIds.push(Number(id))
     }
   }

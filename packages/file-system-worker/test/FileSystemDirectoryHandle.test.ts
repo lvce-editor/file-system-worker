@@ -3,7 +3,9 @@ import * as FileSystemDirectoryHandle from '../src/parts/FileSystemDirectoryHand
 
 test('getFileHandle', async () => {
   const mockFileHandle = { kind: 'file', name: 'file1' } as FileSystemFileHandle
-  const mockGetFileHandle = jest.fn<(name: string, options?: Readonly<FileSystemGetFileOptions>) => Promise<FileSystemFileHandle>>().mockResolvedValue(mockFileHandle)
+  const mockGetFileHandle = jest
+    .fn<(name: string, options?: Readonly<FileSystemGetFileOptions>) => Promise<FileSystemFileHandle>>()
+    .mockResolvedValue(mockFileHandle)
   const mockHandle = {
     getFileHandle: mockGetFileHandle,
   } as unknown as FileSystemDirectoryHandle

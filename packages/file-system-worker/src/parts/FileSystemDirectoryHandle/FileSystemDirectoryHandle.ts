@@ -11,7 +11,11 @@ export const getChildHandles = async (handle: FileSystemDirectoryHandle): Promis
   return handles
 }
 
-export const getFileHandle = (handle: FileSystemDirectoryHandle, name: string, options?: Readonly<FileSystemGetFileOptions>): Promise<FileSystemFileHandle> => {
+export const getFileHandle = (
+  handle: FileSystemDirectoryHandle,
+  name: string,
+  options?: Readonly<FileSystemGetFileOptions>,
+): Promise<FileSystemFileHandle> => {
   return handle.getFileHandle(name, options)
 }
 

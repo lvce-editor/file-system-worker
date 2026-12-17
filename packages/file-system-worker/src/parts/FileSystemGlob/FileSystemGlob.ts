@@ -191,7 +191,12 @@ const createGlobImplementation = (): GlobImplementation => {
     return ignored
   }
 
-  const readIgnoreLayer = async (fileSystem: Readonly<FileSystem>, uri: string, relativePath: string, entries: readonly Dirent[]): Promise<IgnoreLayer | undefined> => {
+  const readIgnoreLayer = async (
+    fileSystem: Readonly<FileSystem>,
+    uri: string,
+    relativePath: string,
+    entries: readonly Dirent[],
+  ): Promise<IgnoreLayer | undefined> => {
     const gitIgnore = entries.find((entry) => entry.name === '.gitignore' && entry.type === DirentType.File)
     if (!gitIgnore) {
       return undefined

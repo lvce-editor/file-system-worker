@@ -180,7 +180,9 @@ test('readDirWithFileTypes - not allowed - fallback fails', async () => {
     const error = j++ === 0 ? new NotAllowedError() : new TypeError('x is not a function')
     throw error
   })
-  await expect(FileSystemHtml.readDirWithFileTypes('test-folder')).rejects.toThrow(new Error('failed to read directory: TypeError: x is not a function'))
+  await expect(FileSystemHtml.readDirWithFileTypes('test-folder')).rejects.toThrow(
+    new Error('failed to read directory: TypeError: x is not a function'),
+  )
 })
 
 test('readDirWithFileTypes - error - user activation required', async () => {
@@ -447,7 +449,9 @@ test('rename - uncached source missing from its parent', async () => {
   const parent = createDirectory('dir')
   mockGetHandle.mockImplementation(async (uri) => (uri === 'html:///dir' ? parent : undefined))
   mockGetChildHandles.mockImplementation(async () => [])
-  await expect(FileSystemHtml.rename('html:///dir/missing.txt', 'html:///dir/renamed.txt')).rejects.toThrow(new FileNotFoundError('html:///dir/missing.txt'))
+  await expect(FileSystemHtml.rename('html:///dir/missing.txt', 'html:///dir/renamed.txt')).rejects.toThrow(
+    new FileNotFoundError('html:///dir/missing.txt'),
+  )
   expect(mockRemoveHandle).not.toHaveBeenCalled()
 })
 

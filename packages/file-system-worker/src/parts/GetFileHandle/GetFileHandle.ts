@@ -6,7 +6,10 @@ import * as PersistentFileHandle from '../PersistentFileHandle/PersistentFileHan
 
 const pathSeparator = '/'
 
-export const getFileHandle = async (uri: string, options?: Readonly<FileSystemGetFileOptions>): Promise<Exclude<HtmlHandle, FileSystemDirectoryHandle> | undefined> => {
+export const getFileHandle = async (
+  uri: string,
+  options?: Readonly<FileSystemGetFileOptions>,
+): Promise<Exclude<HtmlHandle, FileSystemDirectoryHandle> | undefined> => {
   const handle = await PersistentFileHandle.getHandle(uri)
   if (handle) {
     return handle as Exclude<HtmlHandle, FileSystemDirectoryHandle>

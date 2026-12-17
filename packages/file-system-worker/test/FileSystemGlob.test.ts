@@ -12,7 +12,10 @@ interface MockFileSystem {
   readonly readFile: jest.Mock<(uri: string) => Promise<string>>
 }
 
-const createFileSystem = (directories: Readonly<Record<string, readonly Entry[]>>, files: Readonly<Record<string, string>> = {}): MockFileSystem => {
+const createFileSystem = (
+  directories: Readonly<Record<string, readonly Entry[] | undefined>>,
+  files: Readonly<Record<string, string>> = {},
+): MockFileSystem => {
   return {
     readDirWithFileTypes: jest.fn(async (uri: string): Promise<readonly Entry[]> => {
       const entries = directories[uri]

@@ -13,19 +13,19 @@ export const getBinaryString = async (handle: FileSystemFileHandle | SelectedFil
 }
 
 export const write = async (handle: FileSystemFileHandle | SelectedFileHandle, content: string | Blob): Promise<void> => {
-  if ('readonly' in handle && handle.readonly) {
+  if ('readonly' in handle) {
     throw new Error(`File ${handle.name} is read-only`)
   }
-  const writable = await (handle as FileSystemFileHandle).createWritable()
+  const writable = await handle.createWritable()
   await writable.write(content)
   await writable.close()
 }
 
 export const writeResponse = async (handle: FileSystemFileHandle | SelectedFileHandle, response: Response): Promise<void> => {
-  if ('readonly' in handle && handle.readonly) {
+  if ('readonly' in handle) {
     throw new Error(`File ${handle.name} is read-only`)
   }
-  const writable = await (handle as FileSystemFileHandle).createWritable()
+  const writable = await handle.createWritable()
   if (response.body) {
     await response.body.pipeTo(writable)
   }
