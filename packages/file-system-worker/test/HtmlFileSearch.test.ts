@@ -31,7 +31,7 @@ test('file quickpick prunes directories ignored by the workspace root gitignore'
     throw new Error(`unexpected directory enumeration: ${uri}`)
   })
 
-  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toEqual(['src/custom-cache/nested.ts', 'src/main.ts'])
+  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toStrictEqual(['src/custom-cache/nested.ts', 'src/main.ts'])
   expect(readDirWithFileTypes).toHaveBeenCalledTimes(3)
   expect(readDirWithFileTypes).not.toHaveBeenCalledWith('html:///workspace/custom-cache')
 })
@@ -40,7 +40,7 @@ test('file quickpick keeps searching when the workspace has no gitignore', async
   readFile.mockRejectedValue(new FileNotFoundError('html:///workspace/.gitignore'))
   readDirWithFileTypes.mockResolvedValue([{ name: 'main.ts', type: DirentType.File }])
 
-  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toEqual(['main.ts'])
+  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toStrictEqual(['main.ts'])
   expect(readDirWithFileTypes).toHaveBeenCalledTimes(1)
 })
 
@@ -56,7 +56,7 @@ test('file quickpick honors gitignore negations', async () => {
     ]
   })
 
-  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toEqual(['generated/keep.ts'])
+  await expect(FileSystemHtmlSearch.fileSearch('html:///workspace')).resolves.toStrictEqual(['generated/keep.ts'])
   expect(readDirWithFileTypes).toHaveBeenCalledWith('html:///workspace/generated')
 })
 

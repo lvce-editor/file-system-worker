@@ -23,7 +23,7 @@ test('requestPermission', async () => {
   const options = { mode: 'read' as const }
   const result = await FileSystemHandlePermission.requestPermission(mockHandle, options)
   expect(result).toBe('granted')
-  expect(mockRpc.invocations).toEqual([['FileSystemHandle.requestPermission', mockHandle, options]])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystemHandle.requestPermission', mockHandle, options]])
 })
 
 test('queryPermission', async () => {

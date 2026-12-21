@@ -23,7 +23,7 @@ test('getFileHandles', async () => {
 
   const result = await FileSystemHandle.getFileHandles(['id1'])
 
-  expect(result).toEqual(mockHandles)
+  expect(result).toStrictEqual(mockHandles)
   expect(invokeMock).toHaveBeenCalledWith('FileHandles.get', ['id1'])
 })
 

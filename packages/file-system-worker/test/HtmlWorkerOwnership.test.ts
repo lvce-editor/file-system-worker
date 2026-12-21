@@ -50,15 +50,15 @@ test('HTML commands keep handle lookup, file search, text search and binary IO i
     },
   } as unknown as FileSystemDirectoryHandle
   await commandMap['PersistentFileHandle.addHandle']('html:///ownership', root)
-  expect(await commandMap['FileSystem.readDirWithFileTypes']('html:///ownership')).toEqual([{ name: 'file.txt', type: 7 }])
+  expect(await commandMap['FileSystem.readDirWithFileTypes']('html:///ownership')).toStrictEqual([{ name: 'file.txt', type: 7 }])
   expect(await commandMap['FileSystem.readFile']('html:///ownership/file.txt')).toBe('a Needle in text')
   expect(await commandMap['FileSystem.exists']('html:///ownership')).toBe(true)
-  expect(await commandMap['FileSystemHtml.fileSearch']('html:///ownership')).toEqual(['file.txt'])
-  expect(await commandMap['FileSystemHtml.textSearch']('html:///ownership', 'needle')).toEqual([
+  expect(await commandMap['FileSystemHtml.fileSearch']('html:///ownership')).toStrictEqual(['file.txt'])
+  expect(await commandMap['FileSystemHtml.textSearch']('html:///ownership', 'needle')).toStrictEqual([
     { end: 0, lineNumber: 0, start: 0, text: 'file.txt', type: 1 },
     { end: 8, lineNumber: 0, start: 2, text: 'a Needle in text', type: 2 },
   ])
-  expect(await commandMap['FileSystemHtml.textSearch']('html:///ownership', 'needle', { flags: 16 })).toEqual([])
+  expect(await commandMap['FileSystemHtml.textSearch']('html:///ownership', 'needle', { flags: 16 })).toStrictEqual([])
   const blob = new Blob([new Uint8Array([0, 255, 42])])
   await commandMap['FileSystem.writeBlob']('html:///ownership/new.bin', blob)
   expect(write).toHaveBeenCalledWith(blob)
@@ -66,7 +66,7 @@ test('HTML commands keep handle lookup, file search, text search and binary IO i
   expect(await commandMap['FileSystem.readFileAsBlob']('html:///ownership/file.txt')).toBe(file)
   await commandMap['FileSystem.remove']('html:///ownership/file.txt')
   expect(removeEntry).toHaveBeenCalledWith('file.txt')
-  expect(renderer.invocations).toEqual([])
+  expect(renderer.invocations).toStrictEqual([])
 })
 
 test('nested mkdir resolves existing parents and creates missing parents', async () => {

@@ -99,7 +99,7 @@ test('readJson should fetch and return JSON content', async () => {
   const result = await FileSystemFetch.readJson('https://example.com/data.json')
 
   expect(fetchMock).toHaveBeenCalledWith('https://example.com/data.json')
-  expect(result).toEqual(mockJson)
+  expect(result).toStrictEqual(mockJson)
 })
 
 test('readJson should throw error when response is not ok', async () => {

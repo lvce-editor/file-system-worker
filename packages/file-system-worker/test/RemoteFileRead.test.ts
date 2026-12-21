@@ -25,13 +25,13 @@ test('reads an SSH workspace through the renderer provider route', async () => {
   })
   RendererWorker.set(renderer)
   FileSystemProcess.set(local)
-  await expect(FileSystemDisk.readDirWithFileTypes(workspace)).resolves.toEqual(entries)
+  await expect(FileSystemDisk.readDirWithFileTypes(workspace)).resolves.toStrictEqual(entries)
   await expect(FileSystemDisk.readFile(uri)).resolves.toBe('Remote README\nActual file text')
-  expect(renderer.invocations).toEqual([
+  expect(renderer.invocations).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', workspace],
     ['FileSystem.readFile', uri],
   ])
-  expect(local.invocations).toEqual([])
+  expect(local.invocations).toStrictEqual([])
 })
 
 test('preserves a missing remote file error', async () => {

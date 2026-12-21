@@ -87,7 +87,7 @@ test('readDirWithFileTypes', async () => {
     ]
   })
 
-  expect(await FileSystemHtml.readDirWithFileTypes('html:///test-folder')).toEqual([
+  expect(await FileSystemHtml.readDirWithFileTypes('html:///test-folder')).toStrictEqual([
     {
       name: 'file-1.txt',
       type: DirentType.File,
@@ -145,7 +145,7 @@ test('readDirWithFileTypes - not allowed - fallback succeeds', async () => {
       },
     ]
   })
-  expect(await FileSystemHtml.readDirWithFileTypes('test-folder')).toEqual([
+  expect(await FileSystemHtml.readDirWithFileTypes('test-folder')).toStrictEqual([
     {
       name: 'file-1.txt',
       type: DirentType.File,
@@ -214,7 +214,7 @@ test('readDirWithFileTypes - error - user activation required', async () => {
 })
 
 test.skip('writeFile - not allowed', async () => {
-  expect(await FileSystemHtml.readDirWithFileTypes('test-folder')).toEqual([])
+  expect(await FileSystemHtml.readDirWithFileTypes('test-folder')).toStrictEqual([])
 })
 
 test('readFile', async () => {
@@ -274,9 +274,9 @@ test('writeFile - creates missing file', async () => {
     }
   })
   mockGetFileHandle.mockImplementation(async (handle, name, options) => {
-    expect(handle).toEqual({})
+    expect(handle).toStrictEqual({})
     expect(name).toBe('new-file.txt')
-    expect(options).toEqual({
+    expect(options).toStrictEqual({
       create: true,
     })
     return {
@@ -383,7 +383,7 @@ test.each(['denied', 'prompt'] as const)('directory enumeration retains %s permi
   mockGetChildHandles.mockRejectedValue(new NotAllowedError())
   mockQueryPermission.mockResolvedValue(permission)
   mockRequestPermission.mockResolvedValue('denied')
-  await expect(FileSystemHtml.getChildHandles(handle)).resolves.toEqual([])
+  await expect(FileSystemHtml.getChildHandles(handle)).resolves.toStrictEqual([])
   expect(mockRequestPermission).toHaveBeenCalledTimes(permission === 'prompt' ? 1 : 0)
 })
 const createDirectory = (name: string): Readonly<Record<string, unknown>> => ({
@@ -476,7 +476,7 @@ test('rename - file falls back to copy then remove when move is unavailable', as
     }
   })
   await FileSystemHtml.rename('html:///dir/a.txt', 'html:///dir/b.txt')
-  expect(writes).toEqual(['hello'])
+  expect(writes).toStrictEqual(['hello'])
   expect(removeEntry).toHaveBeenCalledWith('a.txt', { recursive: false })
   expect(mockRemoveHandle).toHaveBeenCalledWith('html:///dir/a.txt')
   expect(mockAddHandle).toHaveBeenCalledWith('html:///dir/b.txt', newFile)
@@ -512,7 +512,7 @@ test('rename - directory falls back to recursive copy then removes the old tree'
     }
   })
   await FileSystemHtml.rename('html:///root/old', 'html:///root/new')
-  expect(writes).toEqual(['child'])
+  expect(writes).toStrictEqual(['child'])
   expect(removeEntry).toHaveBeenCalledWith('old', { recursive: true })
   expect(mockAddHandle).toHaveBeenCalledWith('html:///root/new', newDirectory)
 })
@@ -549,6 +549,6 @@ test('copy - file', async () => {
     }
   })
   await FileSystemHtml.copy('html:///dir/a.txt', 'html:///dir/copy.txt')
-  expect(writes).toEqual(['content'])
+  expect(writes).toStrictEqual(['content'])
   expect(mockAddHandle).toHaveBeenCalledWith('html:///dir/copy.txt', newFile)
 })
