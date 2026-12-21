@@ -80,7 +80,7 @@ test('uploadFileSystemHandles with single directory', async () => {
 
   expect(result).toBe(true)
   expect(await PersistentFileHandle.getHandle('html:///folder1')).toBe(mockDirectoryHandle)
-  expect(rpc.invocations).toEqual([['Workspace.setPath', 'html:///folder1']])
+  expect(rpc.invocations).toStrictEqual([['Workspace.setPath', 'html:///folder1']])
 })
 
 test('uploadFileSystemHandles with single file', async () => {
@@ -96,7 +96,7 @@ test('uploadFileSystemHandles with single file', async () => {
   const result = await UploadFileSystemHandles.uploadFileSystemHandles('/root', '/', [mockFileHandle])
 
   expect(result).toBe(false)
-  expect(mockFileSystemRpc.invocations).toEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
 })
 
 test('uploadFileSystemHandles with multiple handles', async () => {
@@ -128,7 +128,7 @@ test('uploadFileSystemHandles with multiple handles', async () => {
   const result = await UploadFileSystemHandles.uploadFileSystemHandles('/root', '/', [mockFileHandle, mockDirectoryHandle])
 
   expect(result).toBe(false)
-  expect(mockFileSystemRpc.invocations).toEqual([
+  expect(mockFileSystemRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', '/root/file1.txt', 'file content'],
     ['FileSystem.mkdir', '/root/folder1'],
     ['FileSystem.writeFile', '/root/folder1/file2.txt', 'child content'],
@@ -145,8 +145,8 @@ test('uploadFileSystemHandles with empty array', async () => {
   const result = await UploadFileSystemHandles.uploadFileSystemHandles('/root', '/', [])
 
   expect(result).toBe(false)
-  expect(mockFileSystemRpc.invocations).toEqual([])
-  expect(rpc.invocations).toEqual([])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 const createMockFileSystemRpcWithWrite = (): ReturnType<typeof createMockRpc> => {

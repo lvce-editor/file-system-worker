@@ -77,7 +77,7 @@ test('uploadHandle with file', async () => {
 
   await UploadFileSystemHandle.uploadHandle(mockFileHandle, '/', '/root', mockUploadHandles)
 
-  expect(mockFileSystemRpc.invocations).toEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
 })
 
 test('uploadHandle with directory', async () => {
@@ -96,7 +96,7 @@ test('uploadHandle with directory', async () => {
 
   await UploadFileSystemHandle.uploadHandle(mockDirectoryHandle, '/', '/root', mockUploadHandles)
 
-  expect(mockFileSystemRpc.invocations).toEqual([['FileSystem.mkdir', '/root/folder1']])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([['FileSystem.mkdir', '/root/folder1']])
   expect(mockUploadHandles).toHaveBeenCalledWith([mockChildHandle], '/', '/root/folder1')
 })
 
@@ -111,5 +111,5 @@ test('uploadHandle with unsupported type', async () => {
 
   const promise = UploadFileSystemHandle.uploadHandle(mockHandle, '/', '/root', mockUploadHandles)
   await expect(promise).rejects.toThrow('unsupported file system handle type unknown')
-  expect(mockFileSystemRpc.invocations).toEqual([])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([])
 })

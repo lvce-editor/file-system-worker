@@ -74,5 +74,5 @@ test('uploadFile', async () => {
 
   await UploadFileSystemFileHandle.uploadFile(mockFileHandle, '/', '/root')
 
-  expect(mockFileSystemRpc.invocations).toEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
+  expect(mockFileSystemRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/root/file1.txt', 'file content']])
 })

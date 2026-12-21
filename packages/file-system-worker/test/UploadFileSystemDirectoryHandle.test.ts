@@ -34,6 +34,6 @@ test('uploadDirectory', async () => {
 
   await UploadFileSystemDirectoryHandle.uploadDirectory(mockDirectoryHandle, '/', '/root', mockUploadHandles)
 
-  expect(mockRpc.invocations).toEqual([['FileSystem.mkdir', '/root/folder1']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.mkdir', '/root/folder1']])
   expect(mockUploadHandles).toHaveBeenCalledWith([mockChildHandle], '/', '/root/folder1')
 })

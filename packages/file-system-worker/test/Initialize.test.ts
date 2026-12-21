@@ -14,7 +14,7 @@ test('initialize', async () => {
   RendererWorker.set(mockRpc)
   await initialize(2)
   const rpc = get(RpcId.FileSystemProcess)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'SendMessagePortToExtensionHostWorker.sendMessagePortToSharedProcess',
       expect.anything(),

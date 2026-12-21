@@ -49,7 +49,7 @@ test('finds matching files recursively in stable order', async () => {
 
   const result = await globWithFileSystem(fileSystem, 'file:///workspace', '**/*.test.ts')
 
-  expect(result).toEqual(['file:///workspace/src/a.test.ts', 'file:///workspace/src/b.test.ts', 'file:///workspace/z.test.ts'])
+  expect(result).toStrictEqual(['file:///workspace/src/a.test.ts', 'file:///workspace/src/b.test.ts', 'file:///workspace/z.test.ts'])
 })
 
 test('excludes gitignored files and prunes gitignored directories', async () => {
@@ -69,7 +69,7 @@ test('excludes gitignored files and prunes gitignored directories', async () => 
 
   const result = await globWithFileSystem(fileSystem, 'file:///workspace', '**/*.test.ts')
 
-  expect(result).toEqual(['file:///workspace/included.test.ts'])
+  expect(result).toStrictEqual(['file:///workspace/included.test.ts'])
   expect(fileSystem.readDirWithFileTypes).toHaveBeenCalledTimes(1)
 })
 
@@ -90,7 +90,7 @@ test('supports nested gitignore files and negated patterns', async () => {
 
   const result = await globWithFileSystem(fileSystem, 'file:///workspace', '**/*.test.ts')
 
-  expect(result).toEqual(['file:///workspace/src/keep.test.ts'])
+  expect(result).toStrictEqual(['file:///workspace/src/keep.test.ts'])
 })
 
 test('always excludes git metadata and ignores unreadable gitignore files', async () => {
@@ -105,6 +105,6 @@ test('always excludes git metadata and ignores unreadable gitignore files', asyn
 
   const result = await globWithFileSystem(fileSystem, 'file:///workspace', '**/*.test.ts')
 
-  expect(result).toEqual(['file:///workspace/included.test.ts'])
+  expect(result).toStrictEqual(['file:///workspace/included.test.ts'])
   expect(fileSystem.readDirWithFileTypes).toHaveBeenCalledTimes(1)
 })

@@ -72,7 +72,7 @@ test('remove', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.remove('/test/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.remove', '/test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.remove', '/test/path']])
 })
 
 test.each(['remote-ssh://user@host/workspace/file.ts'])('remove routes provider uri %s to renderer worker', async (uri) => {
@@ -81,7 +81,7 @@ test.each(['remote-ssh://user@host/workspace/file.ts'])('remove routes provider 
 
   await FileSystemDisk.remove(uri)
 
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.remove', uri]])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([['FileSystem.remove', uri]])
 })
 
 test('readFile', async () => {
@@ -94,7 +94,7 @@ test('readFile', async () => {
   })
   const content = await FileSystemDisk.readFile('/test/path')
   expect(content).toBe('file content')
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/test/path']])
 })
 
 test('readFile routes fetch uri to renderer worker', async () => {
@@ -104,7 +104,7 @@ test('readFile routes fetch uri to renderer worker', async () => {
   const content = await FileSystemDisk.readFile('fetch:///workspace/file.ts')
 
   expect(content).toBe('file content')
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.readFile', 'fetch:///workspace/file.ts']])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([['FileSystem.readFile', 'fetch:///workspace/file.ts']])
 })
 
 test('exists routes fetch uri to renderer worker', async () => {
@@ -114,7 +114,7 @@ test('exists routes fetch uri to renderer worker', async () => {
   const exists = await FileSystemDisk.exists('fetch:///workspace/file.ts')
 
   expect(exists).toBe(true)
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.exists', 'fetch:///workspace/file.ts']])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([['FileSystem.exists', 'fetch:///workspace/file.ts']])
 })
 
 test.each([
@@ -128,11 +128,11 @@ test.each([
     mockRendererWorkerInvoke.mockResolvedValueOnce(expected)
     expect(await FileSystemDisk.exists(uri)).toBe(expected)
   }
-  expect(mockRendererWorkerRpc.invocations).toEqual([
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([
     ['FileSystem.exists', uri],
     ['FileSystem.exists', uri],
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getFileHash', async () => {
@@ -147,7 +147,7 @@ test('getFileHash', async () => {
   const hash = await FileSystemDisk.getFileHash('/test/path')
 
   expect(hash).toBe('test-hash')
-  expect(mockRpc.invocations).toEqual([['FileSystem.getFileHash', '/test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.getFileHash', '/test/path']])
 })
 
 test('getFileHashes', async () => {
@@ -162,8 +162,8 @@ test('getFileHashes', async () => {
 
   const hashes = await FileSystemDisk.getFileHashes(uris)
 
-  expect(hashes).toEqual(['first-hash', null, 'second-hash'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.getFileHashes', uris]])
+  expect(hashes).toStrictEqual(['first-hash', null, 'second-hash'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.getFileHashes', uris]])
 })
 
 test('readDirWithFileTypes', async () => {
@@ -175,8 +175,8 @@ test('readDirWithFileTypes', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   const files = await FileSystemDisk.readDirWithFileTypes('/test/path')
-  expect(files).toEqual([{ name: 'file1' }, { name: 'file2' }])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/test/path']])
+  expect(files).toStrictEqual([{ name: 'file1' }, { name: 'file2' }])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readDirWithFileTypes', '/test/path']])
 })
 
 test('readDirWithFileTypes routes fetch uri to renderer worker', async () => {
@@ -185,8 +185,8 @@ test('readDirWithFileTypes routes fetch uri to renderer worker', async () => {
 
   const files = await FileSystemDisk.readDirWithFileTypes('fetch:///workspace')
 
-  expect(files).toEqual([{ name: 'file.ts' }])
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', 'fetch:///workspace']])
+  expect(files).toStrictEqual([{ name: 'file.ts' }])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([['FileSystem.readDirWithFileTypes', 'fetch:///workspace']])
 })
 
 test('isReadonly', async () => {
@@ -199,7 +199,7 @@ test('isReadonly', async () => {
   })
   const isReadonly = await FileSystemDisk.isReadonly('file:///test/path')
   expect(isReadonly).toBe(true)
-  expect(mockRpc.invocations).toEqual([['FileSystem.isReadonly', 'file:///test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.isReadonly', 'file:///test/path']])
 })
 
 test('readJson', async () => {
@@ -211,8 +211,8 @@ test('readJson', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   const json = await FileSystemDisk.readJson('/test/path')
-  expect(json).toEqual({ key: 'value' })
-  expect(mockRpc.invocations).toEqual([['FileSystem.readJson', '/test/path']])
+  expect(json).toStrictEqual({ key: 'value' })
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readJson', '/test/path']])
 })
 
 test('getRealPath', async () => {
@@ -225,7 +225,7 @@ test('getRealPath', async () => {
   })
   const path = await FileSystemDisk.getRealPath('/test/path')
   expect(path).toBe('/real/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.getRealPath', '/test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.getRealPath', '/test/path']])
 })
 
 test('getFileSize', async () => {
@@ -238,7 +238,7 @@ test('getFileSize', async () => {
   })
   const size = await FileSystemDisk.getFileSize('file:///test/path')
   expect(size).toBe(1024)
-  expect(mockRpc.invocations).toEqual([['FileSystem.getFileSize', 'file:///test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.getFileSize', 'file:///test/path']])
 })
 
 test.each(['https://example.com/file.txt', 'memfs://file.txt'])('getFileSize rejects unsupported uri %s', async (uri) => {
@@ -256,8 +256,8 @@ test('stat', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   const stats = await FileSystemDisk.stat('/test/path')
-  expect(stats).toEqual({ size: 100 })
-  expect(mockRpc.invocations).toEqual([['FileSystem.stat', '/test/path']])
+  expect(stats).toStrictEqual({ size: 100 })
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.stat', '/test/path']])
 })
 
 test('createFile', async () => {
@@ -269,7 +269,7 @@ test('createFile', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.createFile('/test/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', '/test/path', '']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/test/path', '']])
 })
 
 test('writeFile', async () => {
@@ -281,7 +281,7 @@ test('writeFile', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.writeFile('/test/path', 'content')
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', '/test/path', 'content']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/test/path', 'content']])
 })
 
 test.each(['remote-ssh://user@host/workspace/file.ts'])('writeFile routes provider uri %s to renderer worker', async (uri) => {
@@ -290,7 +290,7 @@ test.each(['remote-ssh://user@host/workspace/file.ts'])('writeFile routes provid
 
   await FileSystemDisk.writeFile(uri, 'content')
 
-  expect(mockRendererWorkerRpc.invocations).toEqual([
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', uri, 'content', 'utf8', false],
     ['Layout.handleWorkspaceRefresh', { changed: [uri] }],
   ])
@@ -312,7 +312,7 @@ test('writeFile resolves provider writes without waiting for the workspace refre
 
   await FileSystemDisk.writeFile(uri, 'a,b\n1,2\n')
 
-  expect(mockRendererWorkerRpc.invocations).toEqual([
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', uri, 'a,b\n1,2\n', 'utf8', false],
     ['Layout.handleWorkspaceRefresh', { changed: [uri] }],
   ])
@@ -334,7 +334,9 @@ test('writeFile propagates provider write failures', async () => {
   mockRendererWorkerInvoke.mockRejectedValue(new Error('Permission denied'))
 
   await expect(FileSystemDisk.writeFile('remote-ssh://user@host/workspace/data.csv', 'content')).rejects.toThrow('Permission denied')
-  expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.writeFile', 'remote-ssh://user@host/workspace/data.csv', 'content', 'utf8', false]])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([
+    ['FileSystem.writeFile', 'remote-ssh://user@host/workspace/data.csv', 'content', 'utf8', false],
+  ])
 })
 
 test('writeBlob', async () => {
@@ -347,7 +349,7 @@ test('writeBlob', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.writeBlob('file:///test/path', blob)
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeBuffer', 'file:///test/path', new Uint8Array([97, 98, 99])]])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeBuffer', 'file:///test/path', new Uint8Array([97, 98, 99])]])
 })
 
 test('readFileAsBlob routes memfs uri to FileSystemMemory', async () => {
@@ -358,7 +360,7 @@ test('readFileAsBlob routes memfs uri to FileSystemMemory', async () => {
 
   expect(blob.type).toBe('image/svg+xml')
   await expect(blob.text()).resolves.toBe('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
-  expect(mockExtensionHostRpc.invocations).toEqual([])
+  expect(mockExtensionHostRpc.invocations).toStrictEqual([])
 })
 
 test('mkdir', async () => {
@@ -370,7 +372,7 @@ test('mkdir', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.mkdir('/test/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.mkdir', '/test/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.mkdir', '/test/path']])
 })
 
 test('rename', async () => {
@@ -382,7 +384,7 @@ test('rename', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.rename('/old/path', '/new/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.rename', '/old/path', '/new/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.rename', '/old/path', '/new/path']])
 })
 
 test('copy', async () => {
@@ -394,19 +396,19 @@ test('copy', async () => {
     throw new Error(`unexpected method ${method}`)
   })
   await FileSystemDisk.copy('/old/path', '/new/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.copy', '/old/path', '/new/path']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.copy', '/old/path', '/new/path']])
 })
 
 test('rename - html uris are handled by the html file system, not the disk process', async () => {
   const { mockRpc } = createMockFileSystemRpcs()
   await expect(FileSystemDisk.rename('html:///old.txt', 'html:///new.txt')).rejects.toThrow('Failed to rename')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('copy - html uris are handled by the html file system, not the disk process', async () => {
   const { mockRpc } = createMockFileSystemRpcs()
   await expect(FileSystemDisk.copy('html:///old.txt', 'html:///new.txt')).rejects.toThrow('Failed to copy')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each([
@@ -416,7 +418,7 @@ test.each([
   const { mockRpc } = createMockFileSystemRpcs()
   const invoke = operation === 'rename' ? FileSystemDisk.rename : FileSystemDisk.copy
   await expect(invoke(oldUri, newUri)).rejects.toThrow(`Cross-filesystem ${operation} is not supported`)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each(['remote-ssh://user@host:2222/work/encoded%20path/dictionary.gz', 'remote-test://other-host/file.bin'])(
@@ -426,9 +428,9 @@ test.each(['remote-ssh://user@host:2222/work/encoded%20path/dictionary.gz', 'rem
     const bytes = new Uint8Array([31, 139, 0, 128, 255, 195, 40])
     mockRendererWorkerInvoke.mockResolvedValue(new Blob([bytes]))
     const blob = await FileSystemDisk.readFileAsBlob(uri)
-    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(bytes)
-    expect(mockRendererWorkerRpc.invocations).toEqual([['FileSystem.getBlob', uri]])
-    expect(mockRpc.invocations).toEqual([])
+    expect(new Uint8Array(await blob.arrayBuffer())).toStrictEqual(bytes)
+    expect(mockRendererWorkerRpc.invocations).toStrictEqual([['FileSystem.getBlob', uri]])
+    expect(mockRpc.invocations).toStrictEqual([])
   },
 )
 
@@ -445,8 +447,8 @@ test('exists checks memory storage without forwarding to the renderer', async ()
 
   expect(await FileSystemDisk.exists(uri)).toBe(true)
   expect(await FileSystemDisk.exists('memfs:///workspace/missing-regression.txt')).toBe(false)
-  expect(mockRendererWorkerRpc.invocations).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRendererWorkerRpc.invocations).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('directory versions reach the connected filesystem without reading directory entries', async () => {

@@ -23,5 +23,5 @@ test('getChildHandles', async () => {
     values: jest.fn().mockReturnValue(mockValues()),
   } as unknown as FileSystemDirectoryHandle
   const result = await FileSystemDirectoryHandle.getChildHandles(mockHandle)
-  expect(result).toEqual([mockChildHandle])
+  expect(result).toStrictEqual([mockChildHandle])
 })
