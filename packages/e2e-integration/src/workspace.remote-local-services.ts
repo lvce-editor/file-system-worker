@@ -12,7 +12,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await Command.execute('RecentlyOpened.clearRecentlyOpened')
   await Command.execute('RecentlyOpened.addToRecentlyOpened', `${localUri}/local.txt`)
   const extensionUri = new URL('../fixtures/sample.remote-local-services', import.meta.url).href
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Extension.enableWorkspace('sample.remote-local-services')
   await Command.execute('Workspace.setUri', 'remote-test://host/work', {
     command: 'sample.remote-local-services.getWebSocketUrl',
